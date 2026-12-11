@@ -1,0 +1,63 @@
+name: Podcast feed
+
+# Rebuilds feed.xml from the episode files in episodes/, commits it to main if it
+# changed, and asks GitHub Pages to redeploy. The hourly run publishes episodes
+# whose date has arrived.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - episodes/**
+      - audio/**
+      - podcast.json
+      - scripts/build-feed.mjs
+      - .github/workflows/podcast-feed.yml
+  schedule:
+    - cron: "5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: podcast-feed
+  cancel-in-progress: false
+
+jobs:
+  build-feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build feed.xml
+        run: node scripts/build-feed.mjs feed.xml
+
+      - name: Commit feed.xml if it changed
+        id: commit
+        run: |
+          git add feed.xml
+          if git diff --cached --quiet; then
+            echo "Feed unchanged."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: update podcast feed"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Pushes made with GITHUB_TOKEN may not start a Pages build on their own.
+      - name: Request a GitHub Pages build
+        if: steps.commit.outputs.changed == 'true'
+        run: gh api --method POST "repos/${{ github.repository }}/pages/builds"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

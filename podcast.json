@@ -1,0 +1,15 @@
+{
+  "title": "Tech Rejects",
+  "description": "Tech Rejects — conversations from the edges of technology. Less launch-day applause. More honest conversation.",
+  "siteUrl": "https://www.techrejects.dev/",
+  "feedUrl": "https://www.techrejects.dev/feed.xml",
+  "image": "https://www.techrejects.dev/assets/glitch-wordmark.png",
+  "language": "en-gb",
+  "author": "Tech Rejects",
+  "ownerName": "Tech Rejects",
+  "ownerEmail": "",
+  "categories": [{ "name": "Technology" }],
+  "explicit": true,
+  "type": "episodic",
+  "copyright": "Tech Rejects"
+}
