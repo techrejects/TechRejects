@@ -20,5 +20,19 @@
     <itunes:category text="Technology" />
     <itunes:explicit>true</itunes:explicit>
     <itunes:type>episodic</itunes:type>
+    <item>
+      <title>Episode 1: Pilot</title>
+      <itunes:title>Episode 1: Pilot</itunes:title>
+      <link>https://www.techrejects.dev/</link>
+      <guid isPermaLink="false">techrejects-2026-12-09-episode-1-pilot</guid>
+      <pubDate>Wed, 09 Dec 2026 18:00:00 GMT</pubDate>
+      <description>A pilot episode and introduction to Tech Rejects, covering fresh topics, latest side hustles, and other topical nonsense. Today’s episode covers and intro to Nigel Greenway, Engineering Manager at Drivvn, and Luke Taylor, Senior Software Engineer at Zable. We also touch on the impact of AI on the industry before wrapping up. Tune in and comment on topics you’d like us to discuss.</description>
+      <content:encoded><![CDATA[<p>A pilot episode and introduction to Tech Rejects, covering fresh topics, latest side hustles, and other topical nonsense. Today’s episode covers and intro to Nigel Greenway, Engineering Manager at Drivvn, and Luke Taylor, Senior Software Engineer at Zable. We also touch on the impact of AI on the industry before wrapping up. Tune in and comment on topics you’d like us to discuss.</p>]]></content:encoded>
+      <enclosure url="https://www.techrejects.dev/audio/2026-12-09-episode-1-pilot.mp3" length="27875504" type="audio/mpeg" />
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:duration>0:29:02</itunes:duration>
+      <itunes:season>1</itunes:season>
+      <itunes:episode>1</itunes:episode>
+    </item>
   </channel>
 </rss>
