@@ -11,6 +11,7 @@ episode *files:
     if [ ${#files[@]} -eq 0 ]; then
         shopt -s nullglob
         files=(audio/*)
+        if [ ${#files[@]} -eq 0 ]; then echo "No audio files in audio/. Put the episode there first." >&2; exit 1; fi
     fi
     created=0
     for audio in "${files[@]}"; do
