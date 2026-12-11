@@ -4,7 +4,10 @@ default:
 run port="8000":
     python3 -m http.server {{port}}
 
-episode *files:
+feed:
+    node scripts/build-feed.mjs feed.xml
+
+episode *files: && feed
     #!/usr/bin/env bash
     set -euo pipefail
     files=({{files}})
