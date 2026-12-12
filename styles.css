@@ -33,5 +33,10 @@ h1{font-size:clamp(2.9rem,5.6vw,6.1rem);line-height:.92}
 .host-initials{width:120px;height:120px;display:grid;place-items:center;background:var(--ink);border:1px solid var(--lime);box-shadow:8px 8px 0 var(--coral);color:var(--lime);font:700 2.6rem var(--sans);letter-spacing:-.06em;margin-bottom:32px}
 .host-role{font:500 .7rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#4f556d;margin-bottom:10px}
 .host-card h3{font-size:clamp(1.7rem,2.6vw,2.3rem);letter-spacing:-.05em;line-height:1;margin:0 0 14px}
-.host-card p:last-child{max-width:420px;line-height:1.55;color:#5b6076;margin:0}
 @media(max-width:780px){.hosts-intro,.hosts-grid{grid-template-columns:1fr}}
+
+/* Hosts: social links */
+.host-card h3+p{max-width:420px;line-height:1.55;color:#5b6076;margin:0}
+.host-links{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 26px}
+.host-links a{display:inline-flex;gap:8px;align-items:center;color:var(--ink);font:500 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid rgba(13,16,37,.28);padding-bottom:4px;transition:color .2s,border-color .2s}
+.host-links a:hover{color:var(--coral);border-color:var(--coral)}
