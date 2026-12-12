@@ -43,3 +43,6 @@ h1{font-size:clamp(2.9rem,5.6vw,6.1rem);line-height:.92}
 
 /* Section numbers on paper backgrounds */
 .manifesto .section-label span{color:var(--coral)}
+
+/* Host photos: same frame as the initials block */
+.host-photo{display:block;width:120px;height:120px;object-fit:cover;background:var(--ink);border:1px solid var(--lime);box-shadow:8px 8px 0 var(--coral);margin-bottom:32px}
