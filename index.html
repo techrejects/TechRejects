@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#0d1025" />
     <title>Tech Rejects | Podcast</title>
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://lmcjt37.github.io/TechRejects/" />
+    <meta property="og:url" content="https://techrejects.dev" />
     <meta property="og:title" content="Tech Rejects | Podcast" />
     <meta
       property="og:description"
@@ -15,7 +15,7 @@
     />
     <meta
       property="og:image"
-      content="https://lmcjt37.github.io/TechRejects/assets/glitch-wordmark.png"
+      content="https://github.com/techrejects/TechRejects/blob/main/assets/glitch-wordmark.png"
     />
     <meta property="og:image:width" content="1600" />
     <meta property="og:image:height" content="1600" />
@@ -56,6 +56,7 @@
         <a href="#about">Manifesto</a>
         <a href="#watch">Watch</a>
         <a href="#signal">Signal</a>
+        <a href="#hosts">Hosts</a>
         <a href="#feedback">Feedback</a>
       </nav>
     </header>
@@ -88,11 +89,17 @@
           <div class="orb orb-one"></div>
           <div class="orb orb-two"></div>
           <div class="mark-frame">
-            <span class="frame-label">NO. 001</span><span class="frame-label">SIGNAL / NOISE</span
+            <span class="frame-label frame-label-br">SIGNAL vs NOISE</span
             ><img src="assets/glitch-wordmark.png" alt="" />
           </div>
         </div>
-        <div class="scroll-cue" aria-hidden="true"><span>SCROLL TO REJECT</span><i></i></div>
+      </section>
+
+      <section class="socials" aria-label="Follow Tech Rejects">
+        <p class="eyebrow"><span></span> Follow along</p>
+        <ul class="social-links">
+          <li><a href="https://mastodon.social/@tech_rejects" target="_blank" rel="me noreferrer">Mastodon <span aria-hidden="true">↗</span></a></li>
+        </ul>
       </section>
 
       <section class="marquee" aria-label="Podcast themes">
@@ -110,12 +117,12 @@
         </div>
         <div class="manifesto-body reveal">
           <p class="display-copy">
-            The future gets sold as inevitable.<br /><strong>We’re not buying it blind.</strong>
+            The future gets sold as if it’s inevitable.<br /><strong>We’re not buying it blind.</strong>
           </p>
           <div class="manifesto-detail">
             <p>
-              Every episode starts from a simple instinct: look twice. At the products we carry, the
-              platforms we inhabit, and the promises wrapped around both.
+              Every episode starts from a simple instinct: look twice at what’s being sold. The
+              products we carry, the platforms we inhabit, and the promises wrapped around both.
             </p>
             <p>Less launch-day applause. More honest conversation.</p>
           </div>
@@ -125,64 +132,114 @@
       <section class="watch-section section" id="watch">
         <div class="section-label reveal">
           <span>02</span>
-          <p>ON THE CHANNEL</p>
+          <p>WATCH &amp; LISTEN</p>
         </div>
         <div class="watch-grid">
-          <a
-            class="video-card reveal"
-            href="https://www.youtube.com/channel/UCUTBZjqx3c6Gzy1vuFvqEWA"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Visit Tech Rejects on YouTube"
-          >
-            <div class="video-stage">
-              <video autoplay muted loop playsinline poster="assets/banner.png">
-                <source src="assets/logo-animation.mp4" type="video/mp4" /></video
-              ><span class="play">PLAY <i>↗</i></span>
+          <div class="video-card reveal">
+            <div class="video-stage video-stage-player">
+              <!-- The channel's uploads playlist without Shorts or live streams (UULF + channel ID without UC), so the newest episode plays first. -->
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/videoseries?list=UULFUTBZjqx3c6Gzy1vuFvqEWA"
+                title="Latest Tech Rejects episode on YouTube"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+                loading="lazy"
+              ></iframe>
             </div>
-            <div class="card-caption">
-              <span>WATCH THE LATEST</span><strong>Tech Rejects on YouTube</strong>
-            </div>
-          </a>
+          </div>
           <div class="watch-copy reveal">
             <p class="eyebrow"><span></span> Always questioning</p>
             <h2>Come for the tech.<br />Stay for the <em>side-eye.</em></h2>
             <p>
-              New conversations, fresh perspectives and a healthy disregard for the obvious take —
-              all in one place.
+              New conversations, fresh perspectives and a healthy disregard for the obvious take.
+              All in one place.
             </p>
-            <a
-              class="button button-outline"
-              href="https://www.youtube.com/channel/UCUTBZjqx3c6Gzy1vuFvqEWA"
-              target="_blank"
-              rel="noreferrer"
-              >Visit the channel <span aria-hidden="true">↗</span></a
-            >
           </div>
         </div>
-        <div class="spotify-player reveal">
-          <p class="eyebrow"><span></span> LISTEN ON SPOTIFY</p>
-          <iframe title="Listen to Tech Rejects on Spotify" src="https://open.spotify.com/embed/show/05TgbXZSfcNWlT0uPHgeir?utm_source=generator&amp;theme=0" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
-          <a class="text-link" href="https://open.spotify.com/show/05TgbXZSfcNWlT0uPHgeir" target="_blank" rel="noreferrer">Open Tech Rejects on Spotify</a>
+        <div class="signal" id="signal">
+          <div class="signal-inner reveal">
+            <h2>Reject the feed.<br /><em>Choose the signal.</em></h2>
+            <div class="platforms">
+              <div class="platform-group">
+                <p class="eyebrow"><span></span> Watch</p>
+                <ul>
+                  <li>
+                    <a
+                      href="https://www.youtube.com/channel/UCUTBZjqx3c6Gzy1vuFvqEWA?sub_confirmation=1"
+                      target="_blank"
+                      rel="noreferrer"
+                      >YouTube <span aria-hidden="true">↗</span></a
+                    >
+                  </li>
+                </ul>
+              </div>
+              <div class="platform-group">
+                <p class="eyebrow"><span></span> Listen</p>
+                <ul>
+                  <li>
+                    <a
+                      href="https://open.spotify.com/show/05TgbXZSfcNWlT0uPHgeir"
+                      target="_blank"
+                      rel="noreferrer"
+                    >Spotify <span aria-hidden="true">↗</span></a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://pocketcasts.com/podcast/tech-rejects/2ab092d0-d7e7-013f-067c-02ffe0ac0703"
+                      target="_blank"
+                      rel="noreferrer"
+                    >Pocket Casts <span aria-hidden="true">↗</span></a>
+                  </li>
+                  <li><a href="feed.xml">RSS <span aria-hidden="true">↗</span></a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
-
-      <section class="signal section" id="signal">
-        <div class="signal-inner reveal">
-          <p class="eyebrow"><span></span> KEEP IN THE LOOP</p>
-          <h2>Reject the feed.<br /><em>Choose the signal.</em></h2>
-          <p>Subscribe on YouTube to catch the next conversation.</p>
-          <a
-            class="button button-primary"
-            href="https://www.youtube.com/channel/UCUTBZjqx3c6Gzy1vuFvqEWA?sub_confirmation=1"
-            target="_blank"
-            rel="noreferrer"
-            >Subscribe on YouTube <span aria-hidden="true">↗</span></a
-          >
+      <section class="hosts section" id="hosts" aria-labelledby="hosts-title">
+        <div class="section-label reveal">
+          <span>03</span>
+          <p>THE HOSTS</p>
+        </div>
+        <div class="hosts-intro reveal">
+          <h2 id="hosts-title">Meet the <em>rejects.</em></h2>
+          <p>
+            Two tech leads and software engineers with around 30 years between them, asking the questions launch day skips.
+          </p>
+        </div>
+        <div class="hosts-grid">
+          <article class="host-card reveal">
+            <img class="host-photo" src="assets/nigel-profile.jpg" alt="" width="120" height="120" loading="lazy" />
+            <p class="host-role">Engineering Manager · Drivvn</p>
+            <h3>Nigel Greenway</h3>
+            <p>
+              A software engineer of 17 years, starting from PHP and Javascript.. adding more languages along the journey of my career. Most recently, Go and Rust, but getting back into PHP. From a junior to now a Software Engineering manager whilst still trying to ship high quality and thought out code.
+            </p>
+            <ul class="host-links" aria-label="Nigel Greenway elsewhere">
+              <li><a href="https://futurepixels.co.uk/?utm_source=techrejects.dev&amp;utm_medium=referral&amp;utm_campaign=host_profile" target="_blank" rel="noreferrer">Website <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/NigelGreenway" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://gitlab.com/NigelGreenway" target="_blank" rel="noreferrer">GitLab <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://mastodon.social/@NigelGreenway" target="_blank" rel="me noreferrer">Mastodon <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://www.linkedin.com/in/nigelgreenway/" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a></li>
+            </ul>
+          </article>
+          <article class="host-card reveal">
+            <div class="host-initials" aria-hidden="true">LT</div>
+            <p class="host-role">Senior Software Engineer · Zable</p>
+            <h3>Luke Taylor</h3>
+            <p>[A line about Luke: what he builds, and what he refuses to take at face value.]</p>
+            <ul class="host-links" aria-label="Luke Taylor elsewhere">
+              <li><a href="https://lmcjt.dev/" target="_blank" rel="noreferrer">Website <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://github.com/lmcjt37" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a></li>
+              <li><a href="https://www.linkedin.com/in/lukemalcolmtaylor" target="_blank" rel="noreferrer">LinkedIn <span aria-hidden="true">↗</span></a></li>
+            </ul>
+          </article>
         </div>
       </section>
       <section class="feedback section" id="feedback" aria-labelledby="feedback-title">
-        <div class="section-label"><span>03</span><p>GET IN TOUCH</p></div>
+        <div class="section-label"><span>04</span><p>FEEDBACK</p></div>
         <div class="feedback-content">
           <h2 id="feedback-title">Got a thought?<br /><em>We’re listening.</em></h2>
           <div>
@@ -196,14 +253,22 @@
     <footer>
       <a class="footer-brand" href="#top">TECH <span>REJECTS</span></a>
       <p>© <span id="year"></span> Tech Rejects</p>
-      <a href="https://open.spotify.com/show/05TgbXZSfcNWlT0uPHgeir" target="_blank" rel="noreferrer">Spotify ↗</a>
-      <a href="feed.xml">Podcast RSS</a>
-      <a
-        href="https://www.youtube.com/channel/UCUTBZjqx3c6Gzy1vuFvqEWA"
-        target="_blank"
-        rel="noreferrer"
-        >YouTube ↗</a
-      >
+      <div class="footer-group" role="group" aria-label="Media">
+        <p class="footer-label">Media</p>
+        <a href="https://open.spotify.com/show/05TgbXZSfcNWlT0uPHgeir" target="_blank" rel="noreferrer">Spotify ↗</a>
+        <a href="https://pocketcasts.com/podcast/tech-rejects/2ab092d0-d7e7-013f-067c-02ffe0ac0703" target="_blank" rel="noreferrer">Pocket Casts ↗</a>
+        <a href="feed.xml">Podcast RSS</a>
+        <a
+          href="https://www.youtube.com/channel/UCUTBZjqx3c6Gzy1vuFvqEWA"
+          target="_blank"
+          rel="noreferrer"
+          >YouTube ↗</a
+        >
+      </div>
+      <div class="footer-group" role="group" aria-label="Socials">
+        <p class="footer-label">Socials</p>
+        <a href="https://mastodon.social/@tech_rejects" target="_blank" rel="me noreferrer">Mastodon ↗</a>
+      </div>
     </footer>
     <script src="script.js"></script>
   </body>
