@@ -6,3 +6,15 @@
 h1{font-size:clamp(2.9rem,5.6vw,6.1rem);line-height:.92}
 .frame-label.frame-label-br{top:auto;left:auto;bottom:12px;right:12px}
 @media(max-width:420px){h1{font-size:2.85rem}}
+
+/* Watch & Listen: signal panel */
+.watch-section .signal{margin-top:clamp(60px,8vw,110px)}
+.platforms{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,72px);margin-top:clamp(36px,5vw,56px)}
+.platforms ul{list-style:none;margin:0;padding:0}
+.platforms li+li{border-top:1px solid rgba(13,16,37,.28)}
+.platforms a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;color:var(--ink);font:500 .85rem var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;transition:transform .2s}
+.platforms a[href]:hover{transform:translateX(6px)}
+.platforms a span{font-size:1rem}
+.platforms a[aria-disabled="true"]{opacity:.55;cursor:default}
+.platforms .soon{font:500 .6rem var(--mono);letter-spacing:.1em;border:1px solid var(--ink);padding:3px 6px}
+@media(max-width:780px){.platforms{grid-template-columns:1fr}}
