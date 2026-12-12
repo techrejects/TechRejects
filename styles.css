@@ -40,3 +40,6 @@ h1{font-size:clamp(2.9rem,5.6vw,6.1rem);line-height:.92}
 .host-links{list-style:none;margin:22px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 26px}
 .host-links a{display:inline-flex;gap:8px;align-items:center;color:var(--ink);font:500 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid rgba(13,16,37,.28);padding-bottom:4px;transition:color .2s,border-color .2s}
 .host-links a:hover{color:var(--coral);border-color:var(--coral)}
+
+/* Section numbers on paper backgrounds */
+.manifesto .section-label span{color:var(--coral)}
