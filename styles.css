@@ -46,3 +46,11 @@ h1{font-size:clamp(2.9rem,5.6vw,6.1rem);line-height:.92}
 
 /* Host photos: same frame as the initials block */
 .host-photo{display:block;width:120px;height:120px;object-fit:cover;background:var(--ink);border:1px solid var(--lime);box-shadow:8px 8px 0 var(--coral);margin-bottom:32px}
+
+/* Socials row under the hero */
+.socials{display:flex;align-items:center;flex-wrap:wrap;gap:14px 36px;padding:22px clamp(24px,10vw,168px);background:var(--ink);border-top:1px solid var(--line)}
+.socials .eyebrow{margin:0}
+.social-links{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 26px}
+.social-links a{display:inline-flex;gap:8px;align-items:center;color:var(--paper);font:500 .72rem var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid rgba(174,181,210,.35);padding-bottom:4px;transition:color .2s,border-color .2s}
+.social-links a:hover{color:var(--lime);border-color:var(--lime)}
+@media(max-width:780px){.socials{padding-left:24px;padding-right:24px}}
