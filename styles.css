@@ -3,9 +3,7 @@
 .feedback{background:var(--ink)}.feedback-content{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;padding-top:clamp(45px,7vw,90px)}.feedback h2{font-size:clamp(2.6rem,4.7vw,5.15rem);line-height:.94;letter-spacing:-.07em;margin:0}.feedback-content p{max-width:420px;color:var(--muted);line-height:1.6}.feedback .button{max-width:100%;overflow-wrap:anywhere}@media(max-width:780px){.feedback-content{grid-template-columns:1fr}}
 
 /* Hero */
-h1{font-size:clamp(2.9rem,5.6vw,6.1rem);line-height:.92}
 .frame-label.frame-label-br{top:auto;left:auto;bottom:12px;right:12px}
-@media(max-width:420px){h1{font-size:2.85rem}}
 
 /* Watch & Listen: signal panel */
 .watch-section .signal{margin-top:clamp(60px,8vw,110px)}
