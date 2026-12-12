@@ -129,20 +129,19 @@
           <p>WATCH &amp; LISTEN</p>
         </div>
         <div class="watch-grid">
-          <a
-            class="video-card reveal"
-            href="https://www.youtube.com/channel/UCUTBZjqx3c6Gzy1vuFvqEWA"
-            target="_blank"
-            rel="noreferrer"
-            aria-label="visit Tech Rejects on YouTube"
-          >
-            <div class="video-stage">
-              <!-- Replace this video with a youtube-nocookie.com embed of the latest episode once we have its video ID. -->
-              <video autoplay muted loop playsinline poster="assets/banner.png">
-                <source src="assets/logo-animation.mp4" type="video/mp4" /></video
-              ><span class="play">VISIT <i>↗</i></span>
+          <div class="video-card reveal">
+            <div class="video-stage video-stage-player">
+              <!-- The channel's uploads playlist without Shorts or live streams (UULF + channel ID without UC), so the newest episode plays first. -->
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/videoseries?list=UULFUTBZjqx3c6Gzy1vuFvqEWA"
+                title="Latest Tech Rejects episode on YouTube"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen
+                loading="lazy"
+              ></iframe>
             </div>
-          </a>
+          </div>
           <div class="watch-copy reveal">
             <p class="eyebrow"><span></span> Always questioning</p>
             <h2>Come for the tech.<br />Stay for the <em>side-eye.</em></h2>
