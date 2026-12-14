@@ -1,15 +1,14 @@
-import { readFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { parseXml } from "@rgrove/parse-xml";
 import { buildFeed } from "./build-feed.mjs";
 
 try {
   const { feed, count } = await buildFeed();
   validateFeed(feed, count);
-  const committed = await readFile(new URL("../feed.xml", import.meta.url), "utf8");
-  if (feed !== committed) {
-    throw new Error("feed.xml is out of date. Run `just feed` and commit the updated file.");
+  if (process.argv.includes("--write")) {
+    await writeFile("feed.xml", feed);
   }
-  console.log("feed.xml is valid and up to date.");
+  console.log("The podcast feed is valid.");
 } catch (error) {
   console.error(`Feed check failed: ${error.message}`);
   process.exitCode = 1;

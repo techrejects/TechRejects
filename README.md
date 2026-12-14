@@ -12,7 +12,7 @@ The site is plain HTML, CSS and JavaScript and has no runtime dependencies or bu
 python3 -m http.server 8000
 ```
 
-Open [localhost:8000](http://localhost:8000/).
+Open [localhost:8000](http://localhost:8000/). To preview the RSS feed locally, run `just feed` first.
 
 ## Development checks
 
@@ -22,11 +22,6 @@ Run `npm test` to test episode release times or `npm run check:feed` to validate
 
 ## Deploy to GitHub Pages
 
-The repository is set up for a branch-based GitHub Pages deployment from the root of `main`:
+[Publish site and podcast](.github/workflows/publish.yml) builds and validates the feed on each push to `main`. It also checks for [scheduled episodes](docs/podcast-flow.md) every 15 minutes. Only the upstream repository deploys.
 
-1. In the GitHub repository, open **Settings → Pages**.
-2. Under **Build and deployment**, select **Deploy from a branch**.
-3. Select the `main` branch and `/ (root)` folder, then save.
-4. Commit and push changes to `main`. GitHub Pages will publish the updated files automatically; allow a few minutes for the deployment to finish.
-
-Check the deployment status under **Actions** or **Settings → Pages**. The `.nojekyll` file ensures GitHub serves the static files directly.
+To retry a failed deployment, go to **Actions → Publish site and podcast → Run workflow** and choose `main`. Check the [live feed](https://www.techrejects.dev/feed.xml) after the deployment finishes.

@@ -28,13 +28,26 @@ for (const [when, now, expected] of [
       );
     }
 
-    execFileSync(process.execPath, [path.join(import.meta.dirname, "build-feed.mjs")], {
+    const options = {
       cwd: root,
       env: { ...process.env, EPISODES_DIR: episodes, FEED_NOW: now },
       stdio: "pipe",
-    });
+    };
+    const preview = path.join(root, "preview.xml");
+    execFileSync(
+      process.execPath,
+      [path.join(import.meta.dirname, "build-feed.mjs"), preview],
+      options,
+    );
+    execFileSync(
+      process.execPath,
+      [path.join(import.meta.dirname, "check-feed.mjs"), "--write"],
+      options,
+    );
 
-    const feed = parseXml(await readFile(path.join(root, "feed.xml"), "utf8"));
+    const published = await readFile(path.join(root, "feed.xml"), "utf8");
+    assert.equal(published, await readFile(preview, "utf8"));
+    const feed = parseXml(published);
     const channel = feed.root.children.find((node) => node.name === "channel");
     const titles = channel.children
       .filter((node) => node.name === "item")

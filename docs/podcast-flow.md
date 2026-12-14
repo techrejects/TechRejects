@@ -26,12 +26,15 @@ The podcast RSS feed is `https://www.techrejects.dev/feed.xml`. It is built from
 
    `title`, `date` and `audio` are required. Optional: `duration`, `season`, `episode`, `explicit` (overrides the show setting in `podcast.json` for this episode) and `id` (see below). Use a UTC timestamp with seconds and a trailing `Z`, as shown above.
 
-4. After editing an episode or `podcast.json`, run `just feed` to rebuild `feed.xml`. You can also run `node scripts/build-feed.mjs` directly.
-5. Run `npm ci` once to install the development tools, then `npm run check`. This runs the same checks as a pull request. It tests release timing automatically and checks that `feed.xml` is valid and up to date without changing your files.
+4. Run `npm ci` once to install the development tools, then `npm run check` to validate the feed. Use `just feed` if you want a local preview.
 
 ### 2. Publish
 
-Commit the audio file, the episode file and `feed.xml`, and push to `main`. GitHub Pages publishes the site, feed included, within a few minutes. Podcast apps pick up the episode on their next check, usually within hours.
+Commit the audio and episode files and open a pull request. Once it merges into `main`, GitHub Actions builds the site and publishes any episodes that are due. The workflow generates `feed.xml` during deployment, so leave it out of your commit.
+
+For a future release, merge the episode ahead of time. The workflow checks every 15 minutes, starting at two minutes past the hour. An episode dated 18:00 UTC is due on the 18:02 run. GitHub can delay scheduled runs, and podcast apps refresh on their own schedules.
+
+The date only controls when the episode appears in RSS. The audio and show notes are public as soon as you push them.
 
 ### Commands
 
@@ -46,7 +49,6 @@ Commit the audio file, the episode file and `feed.xml`, and push to `main`. GitH
 ### Notes
 
 - **Permanent IDs:** the episode file's name (without `.md`) is the episode's ID in podcast apps. Don't rename it after publishing, or apps will treat it as a new episode. To rename it anyway, add `id:` with the old name.
-- **Future dates:** `just feed` leaves out an episode dated in the future and prints "Skipping … in the future". This includes an episode added on its release day before 18:00 UTC. Run `just feed` and push again after that time, or set an earlier time in the episode file.
 - **Show notes:** paragraphs, line breaks and links come through. Other Markdown, such as bullet lists, shows as plain lines.
 - **Artwork:** every episode uses the show's cover art (`assets/glitch-wordmark.png`). There is no per-episode artwork.
 - **Size limits:** GitHub rejects files over 100 MB, and a GitHub Pages site should stay under 1 GB. A 30-minute episode is about 35 MB. Every audio file stays in the repository's history, so the repository grows with each episode.
