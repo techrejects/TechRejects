@@ -55,7 +55,18 @@ async function initPlayer() {
     }
   } catch (err) {
     titleEl.textContent = "Error loading RSS feed.";
+    trackEvent("EpisodeError", { error: err.message });
     console.error(err);
+  }
+}
+
+function trackEvent(eventName, props = {}) {
+  if (window.Plausible) {
+    window.Plausible.trackEvent(eventName, {
+      title: episodes[currentIndex]?.title || "Unknown Episode",
+      url: episodes[currentIndex]?.url || "Unknown URL",
+      ...props,
+    });
   }
 }
 
@@ -63,6 +74,8 @@ function loadEpisode(index, autoPlay = true) {
   currentIndex = index;
   titleEl.textContent = episodes[currentIndex].title;
   audioEl.src = episodes[currentIndex].url;
+
+  trackEvent("LoadEpisode");
 
   // Reset progress and timestamps
   progressBar.value = 0;
@@ -99,9 +112,11 @@ audioEl.addEventListener("timeupdate", () => {
 
 // Scrubbing / seeking when user drags or clicks the progress bar
 progressBar.addEventListener("input", () => {
+  let existingTime = audioEl.currentTime;
   if (audioEl.duration) {
     audioEl.currentTime = (progressBar.value / 100) * audioEl.duration;
   }
+  trackEvent("EpisodeScrub", { existingTime, newTime: audioEl.currentTime });
 });
 
 // Play / Pause toggle
@@ -109,29 +124,37 @@ playPauseBtn.addEventListener("click", () => {
   if (audioEl.paused) {
     audioEl.play();
     playPauseBtn.textContent = "⏸ Pause";
+
+    trackEvent("EpisodePlay");
   } else {
     audioEl.pause();
     playPauseBtn.textContent = "▶ Play";
+
+    trackEvent("EpisodePaused");
   }
 });
 
 // Previous (newer episode)
 prevBtn.addEventListener("click", () => {
   if (currentIndex > 0) loadEpisode(currentIndex - 1);
+  trackEvent("EpisodePrevious");
 });
 
 // Next (older episode)
 nextBtn.addEventListener("click", () => {
   if (currentIndex < episodes.length - 1) loadEpisode(currentIndex + 1);
+  trackEvent("EpisodeNext");
 });
 
 // Auto-advance when episode ends
 audioEl.addEventListener("ended", () => {
-  if (currentIndex < episodes.length - 1) {
+  const lastEpisode = currentIndex === episodes.length - 1;
+  if (!lastEpisode) {
     loadEpisode(currentIndex + 1);
   } else {
     playPauseBtn.textContent = "▶ Play";
   }
+  trackEvent("EpisodeEnded", { lastEpisode });
 });
 
 // playback speed control
@@ -141,6 +164,7 @@ speedBtn.addEventListener("click", () => {
   const nextSpeedIndex = (currentSpeedIndex + 1) % speeds.length;
   audioEl.playbackRate = speeds[nextSpeedIndex];
   speedBtn.textContent = `${speeds[nextSpeedIndex]}x`;
+  trackEvent("EpisodeSpeedChange", { speed: speeds[nextSpeedIndex] });
 });
 
 // Close player button
@@ -148,6 +172,7 @@ closeBtn.addEventListener("click", () => {
   playerContainer.style.display = "none";
   footer.style.marginBottom = "0"; // Reset footer margin when player is closed
   audioEl.pause();
+  trackEvent("EpisodePlayerClosed");
 });
 
 // Initialize the player on page load
