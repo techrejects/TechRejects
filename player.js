@@ -3,7 +3,10 @@ const RSS_URL = "https://www.techrejects.dev/feed.xml";
 let episodes = [];
 let currentIndex = 0;
 
+const playerContainer = document.getElementById("mini-rss-player");
 const audioEl = document.getElementById("rss-audio");
+const footer = document.querySelector("footer");
+
 const titleEl = document.getElementsByClassName("player-title")[0];
 const playPauseBtn = document.getElementsByClassName("play-pause-btn")[0];
 const prevBtn = document.getElementsByClassName("prev-btn")[0];
@@ -12,6 +15,7 @@ const progressBar = document.getElementsByClassName("progress-bar")[0];
 const currentTimeEl = document.getElementsByClassName("current-time")[0];
 const totalDurationEl = document.getElementsByClassName("total-duration")[0];
 const speedBtn = document.getElementsByClassName("speed-btn")[0];
+const closeBtn = document.getElementsByClassName("player-close-btn")[0];
 
 // Helper to format seconds into M:SS or H:MM:SS
 function formatTime(seconds) {
@@ -137,6 +141,13 @@ speedBtn.addEventListener("click", () => {
   const nextSpeedIndex = (currentSpeedIndex + 1) % speeds.length;
   audioEl.playbackRate = speeds[nextSpeedIndex];
   speedBtn.textContent = `${speeds[nextSpeedIndex]}x`;
+});
+
+// Close player button
+closeBtn.addEventListener("click", () => {
+  playerContainer.style.display = "none";
+  footer.style.marginBottom = "0"; // Reset footer margin when player is closed
+  audioEl.pause();
 });
 
 // Initialize the player on page load

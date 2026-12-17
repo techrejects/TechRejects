@@ -1080,6 +1080,31 @@ footer .footer-label {
   width: 100%;
   position: fixed;
   bottom: 0;
+  border-top: 1px solid var(--coral);
+}
+.player-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 34px;
+}
+.player-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--paper);
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+.player-close-btn:hover {
+  color: var(--lime);
 }
 .player-progress {
   display: flex;
@@ -1109,14 +1134,6 @@ footer .footer-label {
   justify-content: space-between;
   gap: 10px;
   margin-top: 34px;
-}
-.player-title {
-  font-size: 1.2rem;
-  font-weight: bold;
-  margin-bottom: 34px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .player-buttons {
   display: flex;
