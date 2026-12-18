@@ -2,6 +2,7 @@
   "name": "tech-rejects",
   "private": true,
   "scripts": {
+    "dev": "python3 -m http.server 8000",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "lint:js": "oxlint --deny-warnings script.js scripts/",
