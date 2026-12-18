@@ -1,24 +1,25 @@
 # Tech Rejects
 
-The single-page website for the Tech Rejects podcast.
+The single-page TypeScript website for the Tech Rejects podcast.
 
 **Website:** [lmcjt37.github.io/TechRejects](https://lmcjt37.github.io/TechRejects/)
 
 ## Run locally
 
-The site is plain HTML, CSS and JavaScript and has no runtime dependencies or build step. From the repository root, start a local server:
+Install dependencies, then start a local server from the repository root:
 
 ```sh
-python3 -m http.server 8000
+npm ci
+npm run dev
 ```
 
 Open [localhost:8000](http://localhost:8000/).
 
 ## Development checks
 
-With Node.js 22.22.x or 24.8.0 and later, install the development tools with `npm ci`, then run `npm run check` to check formatting, JavaScript, HTML and the podcast feed. Use `npm run format` to apply formatting.
+With Node.js 22.22.x or 24.8.0 and later, install the development tools with `npm ci`, then run `npm run check` to check formatting, TypeScript, HTML and the podcast feed. Use `npm run format` to apply formatting. `npm run build` compiles the browser TypeScript into the committed `script.js` and `player.js` files used by GitHub Pages.
 
-Run `npm test` to test episode release times or `npm run check:feed` to validate the current feed. You can also run `npm run lint:js` and `npm run lint:html` individually.
+Run `npm test` to test episode release times or `npm run check:feed` to validate the current feed. You can also run `npm run typecheck`, `npm run lint:js` and `npm run lint:html` individually.
 
 ## Deploy to GitHub Pages
 

@@ -5,7 +5,7 @@ run port="8000":
     python3 -m http.server {{port}}
 
 feed:
-    node scripts/build-feed.mjs feed.xml
+    npm run build:feed -- feed.xml
 
 episode *files: && feed
     #!/usr/bin/env bash

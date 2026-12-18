@@ -24,7 +24,7 @@ for (const [date, valid] of [
 
     const { status, stderr } = spawnSync(
       process.execPath,
-      [path.join(import.meta.dirname, "build-feed.mjs")],
+      [path.resolve(import.meta.dirname, "../.build/scripts/build-feed.js")],
       {
         cwd: root,
         env: { ...process.env, EPISODES_DIR: episodes },

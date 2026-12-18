@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { parseXml } from "@rgrove/parse-xml";
-import { buildFeed } from "./build-feed.mjs";
+import { parseXml, XmlElement } from "@rgrove/parse-xml";
+import { buildFeed } from "./build-feed.js";
 
 try {
   const { feed, count } = await buildFeed();
@@ -11,17 +11,21 @@ try {
   }
   console.log("feed.xml is valid and up to date.");
 } catch (error) {
-  console.error(`Feed check failed: ${error.message}`);
+  console.error(`Feed check failed: ${error instanceof Error ? error.message : String(error)}`);
   process.exitCode = 1;
 }
 
-function required(parent, name) {
-  const matches = parent.children.filter((child) => child.name === name);
+function childElements(parent: XmlElement): XmlElement[] {
+  return parent.children.filter((child): child is XmlElement => child instanceof XmlElement);
+}
+
+function required(parent: XmlElement, name: string): XmlElement {
+  const matches = childElements(parent).filter((child) => child.name === name);
   if (matches.length !== 1) throw new Error(`Expected one <${name}> in <${parent.name}>.`);
   return matches[0];
 }
 
-function requiredText(parent, name) {
+function requiredText(parent: XmlElement, name: string): string {
   const text = required(parent, name).text.trim();
   if (!text || text === "undefined" || text === "null") {
     throw new Error(`Missing <${name}> text in <${parent.name}>.`);
@@ -29,14 +33,17 @@ function requiredText(parent, name) {
   return text;
 }
 
-function checkUrl(value, field) {
-  if (!["https:", "http:"].includes(URL.parse(value)?.protocol)) {
+function checkUrl(value: string | undefined, field: string): void {
+  if (!value) throw new Error(`Invalid ${field} URL: ${value}`);
+  const protocol = URL.parse(value)?.protocol;
+  if (protocol !== "https:" && protocol !== "http:") {
     throw new Error(`Invalid ${field} URL: ${value}`);
   }
 }
 
-function validateFeed(feed, count) {
+function validateFeed(feed: string, count: number): void {
   const { root } = parseXml(feed);
+  if (!(root instanceof XmlElement)) throw new Error("Expected an RSS document.");
   if (root.name !== "rss" || root.attributes.version !== "2.0") {
     throw new Error("Expected an RSS 2.0 feed.");
   }
@@ -51,7 +58,7 @@ function validateFeed(feed, count) {
   checkUrl(requiredText(channel, "link"), "website");
   checkUrl(required(channel, "atom:link").attributes.href, "feed");
   checkUrl(required(channel, "itunes:image").attributes.href, "artwork");
-  const categories = channel.children.filter((child) => child.name === "itunes:category");
+  const categories = childElements(channel).filter((child) => child.name === "itunes:category");
   if (!categories.length || categories.some((category) => !category.attributes.text?.trim())) {
     throw new Error("Missing podcast category.");
   }
@@ -59,14 +66,14 @@ function validateFeed(feed, count) {
     throw new Error("Expected true or false for <itunes:explicit>.");
   }
 
-  const items = channel.children.filter((child) => child.name === "item");
+  const items = childElements(channel).filter((child) => child.name === "item");
   if (!items.length) throw new Error("The feed has no published episodes.");
   if (items.length !== count) {
     throw new Error(`Expected ${count} episodes in the feed, found ${items.length}.`);
   }
 
-  const guids = new Set();
-  const urls = new Set();
+  const guids = new Set<string>();
+  const urls = new Set<string>();
   for (const item of items) {
     const title = requiredText(item, "title");
     const guid = requiredText(item, "guid");
