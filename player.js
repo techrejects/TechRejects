@@ -8,7 +8,7 @@ const getElement = (selector) => {
 };
 let episodes = [];
 let currentIndex = 0;
-const playerContainer = getElement("#mini-rss-player");
+const playerContainer = getElement("#audio-player");
 const audioEl = getElement("#rss-audio");
 const footer = getElement("footer");
 const titleEl = getElement(".player-title");
@@ -20,6 +20,7 @@ const currentTimeEl = getElement(".current-time");
 const totalDurationEl = getElement(".total-duration");
 const speedBtn = getElement(".speed-btn");
 const closeBtn = getElement(".player-close-btn");
+const minimiseBtn = getElement(".player-minimise-btn");
 // Helper to format seconds into M:SS or H:MM:SS
 function formatTime(seconds) {
     if (Number.isNaN(seconds) || !Number.isFinite(seconds))
@@ -89,10 +90,10 @@ function loadEpisode(index, autoPlay = true) {
     playPauseBtn.disabled = false;
     if (autoPlay) {
         void audioEl.play();
-        playPauseBtn.textContent = "⏸ Pause";
+        playPauseBtn.textContent = "⏸";
     }
     else {
-        playPauseBtn.textContent = "▶ Play";
+        playPauseBtn.textContent = "▶";
     }
 }
 // Load total duration once audio metadata is fetched
@@ -119,12 +120,12 @@ progressBar.addEventListener("input", () => {
 playPauseBtn.addEventListener("click", () => {
     if (audioEl.paused) {
         void audioEl.play();
-        playPauseBtn.textContent = "⏸ Pause";
+        playPauseBtn.textContent = "⏸";
         trackEvent("EpisodePlay");
     }
     else {
         audioEl.pause();
-        playPauseBtn.textContent = "▶ Play";
+        playPauseBtn.textContent = "▶";
         trackEvent("EpisodePaused");
     }
 });
@@ -147,7 +148,7 @@ audioEl.addEventListener("ended", () => {
         loadEpisode(currentIndex + 1);
     }
     else {
-        playPauseBtn.textContent = "▶ Play";
+        playPauseBtn.textContent = "▶";
     }
     trackEvent("EpisodeEnded", { lastEpisode });
 });
@@ -166,6 +167,21 @@ closeBtn.addEventListener("click", () => {
     footer.style.marginBottom = "0"; // Reset footer margin when player is closed
     audioEl.pause();
     trackEvent("EpisodePlayerClosed");
+});
+minimiseBtn.addEventListener("click", () => {
+    const toggleState = () => {
+        playerContainer.classList.toggle("minimised");
+        const isMinimised = playerContainer.classList.contains("minimised");
+        footer.style.marginBottom = isMinimised ? "60px" : "120px";
+        trackEvent("EpisodePlayerMinimised", { minimised: isMinimised });
+    };
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (document.startViewTransition && !prefersReducedMotion) {
+        document.startViewTransition(toggleState);
+    }
+    else {
+        toggleState();
+    }
 });
 // Initialize the player on page load
 initPlayer();
