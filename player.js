@@ -65,36 +65,38 @@ async function initPlayer() {
     }
 }
 function trackEvent(eventName, props = {}) {
-    const plausible = window.Plausible;
-    if (plausible) {
-        plausible.trackEvent(eventName, {
-            title: episodes[currentIndex]?.title || "Unknown Episode",
-            url: episodes[currentIndex]?.url || "Unknown URL",
-            ...props,
-        });
-    }
+  if (window.plausible) {
+    window.plausible(eventName, {
+      props: {
+        title: episodes[currentIndex]?.title || "Unknown Episode",
+        url: episodes[currentIndex]?.url || "Unknown URL",
+        ...props,
+      },
+    });
+  }
 }
 function loadEpisode(index, autoPlay = true) {
-    currentIndex = index;
-    titleEl.textContent = episodes[currentIndex].title;
-    audioEl.src = episodes[currentIndex].url;
-    trackEvent("LoadEpisode");
-    // Reset progress and timestamps
-    progressBar.value = "0";
-    progressBar.disabled = false;
-    currentTimeEl.textContent = "0:00";
-    totalDurationEl.textContent = "0:00";
-    // Update button states
-    prevBtn.disabled = currentIndex === 0;
-    nextBtn.disabled = currentIndex === episodes.length - 1;
-    playPauseBtn.disabled = false;
-    if (autoPlay) {
-        void audioEl.play();
-        playPauseBtn.textContent = "⏸";
-    }
-    else {
-        playPauseBtn.textContent = "▶";
-    }
+  currentIndex = index;
+  titleEl.textContent = episodes[currentIndex].title;
+  audioEl.src = episodes[currentIndex].url;
+
+  // Reset progress and timestamps
+  progressBar.value = 0;
+  progressBar.disabled = false;
+  currentTimeEl.textContent = "0:00";
+  totalDurationEl.textContent = "0:00";
+
+  // Update button states
+  prevBtn.disabled = currentIndex === 0;
+  nextBtn.disabled = currentIndex === episodes.length - 1;
+  playPauseBtn.disabled = false;
+
+  if (autoPlay) {
+    audioEl.play();
+    playPauseBtn.textContent = "⏸ Pause";
+  } else {
+    playPauseBtn.textContent = "▶ Play";
+  }
 }
 // Load total duration once audio metadata is fetched
 audioEl.addEventListener("loadedmetadata", () => {
@@ -108,49 +110,78 @@ audioEl.addEventListener("timeupdate", () => {
         currentTimeEl.textContent = formatTime(audioEl.currentTime);
     }
 });
-// Scrubbing / seeking when user drags or clicks the progress bar
+
+// Scrubbing / seeking when user drags or clicks the progress bar. "input" seeks
+// live while dragging; "change" fires once when the drag ends and sends one
+// EpisodeScrub, from where the drag started to where it ended, in whole seconds.
+let scrubStartTime = null;
+
 progressBar.addEventListener("input", () => {
-    const existingTime = audioEl.currentTime;
-    if (audioEl.duration) {
-        audioEl.currentTime = (Number(progressBar.value) / 100) * audioEl.duration;
-    }
-    trackEvent("EpisodeScrub", { existingTime, newTime: audioEl.currentTime });
+  if (scrubStartTime === null) scrubStartTime = audioEl.currentTime;
+  if (audioEl.duration) {
+    audioEl.currentTime = (progressBar.value / 100) * audioEl.duration;
+  }
+});
+
+progressBar.addEventListener("change", () => {
+  const existingTime = scrubStartTime ?? audioEl.currentTime;
+  scrubStartTime = null;
+  trackEvent("EpisodeScrub", {
+    existingTime: Math.round(existingTime),
+    newTime: Math.round(audioEl.currentTime),
+  });
+});
+
+// Every start of playback, from the Play button or on its own after Next,
+// Previous or the end of an episode, sends one EpisodePlay.
+audioEl.addEventListener("play", () => {
+  trackEvent("EpisodePlay");
 });
 // Play / Pause toggle
 playPauseBtn.addEventListener("click", () => {
-    if (audioEl.paused) {
-        void audioEl.play();
-        playPauseBtn.textContent = "⏸";
-        trackEvent("EpisodePlay");
-    }
-    else {
-        audioEl.pause();
-        playPauseBtn.textContent = "▶";
-        trackEvent("EpisodePaused");
-    }
+  if (audioEl.paused) {
+    audioEl.play();
+    playPauseBtn.textContent = "⏸ Pause";
+  } else {
+    audioEl.pause();
+    playPauseBtn.textContent = "▶ Play";
+
+    trackEvent("EpisodePaused");
+  }
 });
+
+// The episode playing now, to report on the episode that is left or ended.
+function currentEpisodeProps() {
+  const { title, url } = episodes[currentIndex];
+  return { title, url };
+}
+
 // Previous (newer episode)
 prevBtn.addEventListener("click", () => {
-    if (currentIndex > 0)
-        loadEpisode(currentIndex - 1);
-    trackEvent("EpisodePrevious");
+  if (currentIndex > 0) {
+    const left = currentEpisodeProps();
+    loadEpisode(currentIndex - 1);
+    trackEvent("EpisodePrevious", left);
+  }
 });
 // Next (older episode)
 nextBtn.addEventListener("click", () => {
-    if (currentIndex < episodes.length - 1)
-        loadEpisode(currentIndex + 1);
-    trackEvent("EpisodeNext");
+  if (currentIndex < episodes.length - 1) {
+    const left = currentEpisodeProps();
+    loadEpisode(currentIndex + 1);
+    trackEvent("EpisodeNext", left);
+  }
 });
 // Auto-advance when episode ends
 audioEl.addEventListener("ended", () => {
-    const lastEpisode = currentIndex === episodes.length - 1;
-    if (!lastEpisode) {
-        loadEpisode(currentIndex + 1);
-    }
-    else {
-        playPauseBtn.textContent = "▶";
-    }
-    trackEvent("EpisodeEnded", { lastEpisode });
+  const ended = currentEpisodeProps();
+  const lastEpisode = currentIndex === episodes.length - 1;
+  if (!lastEpisode) {
+    loadEpisode(currentIndex + 1);
+  } else {
+    playPauseBtn.textContent = "▶ Play";
+  }
+  trackEvent("EpisodeEnded", { ...ended, lastEpisode });
 });
 // playback speed control
 speedBtn.addEventListener("click", () => {
