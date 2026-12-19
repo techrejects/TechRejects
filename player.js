@@ -3,7 +3,7 @@ const RSS_URL = "https://www.techrejects.dev/feed.xml";
 let episodes = [];
 let currentIndex = 0;
 
-const playerContainer = document.getElementById("mini-rss-player");
+const playerContainer = document.getElementById("audio-player");
 const audioEl = document.getElementById("rss-audio");
 const footer = document.querySelector("footer");
 
@@ -16,6 +16,7 @@ const currentTimeEl = document.getElementsByClassName("current-time")[0];
 const totalDurationEl = document.getElementsByClassName("total-duration")[0];
 const speedBtn = document.getElementsByClassName("speed-btn")[0];
 const closeBtn = document.getElementsByClassName("player-close-btn")[0];
+const minimiseBtn = document.getElementsByClassName("player-minimise-btn")[0];
 
 // Helper to format seconds into M:SS or H:MM:SS
 function formatTime(seconds) {
@@ -90,9 +91,9 @@ function loadEpisode(index, autoPlay = true) {
 
   if (autoPlay) {
     audioEl.play();
-    playPauseBtn.textContent = "⏸ Pause";
+    playPauseBtn.textContent = "⏸";
   } else {
-    playPauseBtn.textContent = "▶ Play";
+    playPauseBtn.textContent = "▶";
   }
 }
 
@@ -123,12 +124,12 @@ progressBar.addEventListener("input", () => {
 playPauseBtn.addEventListener("click", () => {
   if (audioEl.paused) {
     audioEl.play();
-    playPauseBtn.textContent = "⏸ Pause";
+    playPauseBtn.textContent = "⏸";
 
     trackEvent("EpisodePlay");
   } else {
     audioEl.pause();
-    playPauseBtn.textContent = "▶ Play";
+    playPauseBtn.textContent = "▶";
 
     trackEvent("EpisodePaused");
   }
@@ -152,7 +153,7 @@ audioEl.addEventListener("ended", () => {
   if (!lastEpisode) {
     loadEpisode(currentIndex + 1);
   } else {
-    playPauseBtn.textContent = "▶ Play";
+    playPauseBtn.textContent = "▶";
   }
   trackEvent("EpisodeEnded", { lastEpisode });
 });
@@ -173,6 +174,26 @@ closeBtn.addEventListener("click", () => {
   footer.style.marginBottom = "0"; // Reset footer margin when player is closed
   audioEl.pause();
   trackEvent("EpisodePlayerClosed");
+});
+
+// Minimise player button
+minimiseBtn.addEventListener("click", () => {
+  const toggleState = () => {
+    playerContainer.classList.toggle("minimised");
+    minimiseBtn.textContent = playerContainer.classList.contains("minimised") ? "⌃" : "⌄";
+    const isMinimised = playerContainer.classList.contains("minimised");
+    footer.style.marginBottom = isMinimised ? "60px" : "120px"; // Adjust footer margin when player is minimised
+    trackEvent("EpisodePlayerMinimised", { minimised: isMinimised });
+  };
+
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Use View Transitions API if supported
+  if (document.startViewTransition && !prefersReducedMotion) {
+    document.startViewTransition(toggleState);
+  } else {
+    toggleState();
+  }
 });
 
 // Initialize the player on page load
