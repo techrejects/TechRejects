@@ -560,7 +560,7 @@ footer {
   gap: 20px;
   background: var(--ink);
   border-top: 1px solid var(--line);
-  margin-bottom: 180px;
+  margin-bottom: 120px;
 }
 footer p {
   margin: 0;
@@ -1073,7 +1073,7 @@ footer .footer-label {
   }
 }
 
-#mini-rss-player {
+#audio-player {
   padding: 20px;
   font-family: var(--sans);
   background: var(--line);
@@ -1081,12 +1081,15 @@ footer .footer-label {
   position: fixed;
   bottom: 0;
   border-top: 1px solid var(--coral);
+  display: flex;
+  flex-direction: column;
+  view-transition-name: audio-player;
 }
 .player-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 34px;
+  margin-bottom: 20px;
 }
 .player-title {
   font-size: 1.2rem;
@@ -1094,8 +1097,14 @@ footer .footer-label {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* view-transition-name: player-title; */
 }
-.player-close-btn {
+.player-header-buttons {
+  gap: 20px;
+  display: flex;
+}
+.player-close-btn,
+.player-minimise-btn {
   background: transparent;
   border: none;
   color: var(--paper);
@@ -1103,20 +1112,68 @@ footer .footer-label {
   font-weight: bold;
   cursor: pointer;
 }
-.player-close-btn:hover {
-  color: var(--lime);
+.player-close-btn:hover,
+.player-minimise-btn:hover {
+  color: var(--coral);
+}
+.player-minimise-btn {
+  font-size: 2rem;
+  margin-top: -16px;
 }
 .player-progress {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 14px;
+  width: 100%;
+  padding: 0 10px;
 }
 .progress-bar {
-  flex: 1;
-  cursor: pointer;
-  accent-color: var(--lime);
+  appearance: none;
+  margin: 18px 0;
+  width: 100%;
+  --fill: 50%; /* default fill percentage, will be updated dynamically with JavaScript */
 }
+/* track styles */
+.progress-bar::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 8.4px;
+  cursor: pointer;
+  background: var(--muted);
+}
+.progress-bar::-moz-range-track {
+  appearance: none;
+  width: 100%;
+  height: 8.4px;
+  cursor: pointer;
+  background: var(--muted);
+}
+/* thumb styles */
+.progress-bar::-webkit-slider-thumb {
+  appearance: none;
+  height: 20px;
+  width: 16px;
+  background: var(--coral);
+  border: none;
+  cursor: e-resize;
+  appearance: none;
+  margin-top: -7px;
+}
+.progress-bar::-moz-range-thumb {
+  height: 20px;
+  width: 16px;
+  border-radius: 3px;
+  background: var(--coral);
+  cursor: e-resize;
+}
+/* progress styles */
+.progress-bar::-moz-range-progress {
+  height: 8.4px;
+  background: var(--lime);
+}
+.progress-bar::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--lime) var(--fill), var(--muted) var(--fill));
+}
+
 .current-time {
   font-size: 12px;
   color: var(--muted);
@@ -1133,7 +1190,7 @@ footer .footer-label {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 34px;
+  margin-top: 20px;
 }
 .player-buttons {
   display: flex;
@@ -1142,11 +1199,11 @@ footer .footer-label {
 }
 .player-buttons .btn,
 .player-controls .btn {
-  padding: 16px 20px;
+  padding: 10px;
   cursor: pointer;
   background: var(--coral);
   color: var(--paper);
-  font: 500 0.75rem var(--mono);
+  font: 500 1.25rem var(--mono);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   border: none;
@@ -1154,6 +1211,7 @@ footer .footer-label {
   transition:
     transform 0.2s,
     background 0.2s;
+  min-width: 48px;
 }
 .player-buttons .btn:hover,
 .player-controls .btn:hover,
@@ -1168,4 +1226,133 @@ footer .footer-label {
   box-shadow: 5px 5px 0 var(--coral);
   cursor: not-allowed;
   transform: none;
+}
+
+/* Minimised State */
+#audio-player.minimised {
+  flex-direction: row;
+  align-items: center;
+  gap: 2rem;
+}
+
+/* Allow header children to participate in the main flex row */
+#audio-player.minimised .player-header {
+  display: contents;
+}
+
+/* Order the items: Title -> Play/Pause -> Header Buttons */
+#audio-player.minimised .player-title {
+  order: 2;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#audio-player.minimised .player-controls {
+  display: contents;
+}
+
+#audio-player.minimised .player-buttons {
+  display: contents;
+}
+
+#audio-player.minimised .play-pause-btn {
+  order: 1;
+}
+
+#audio-player.minimised .player-header-buttons {
+  order: 3;
+  display: flex;
+}
+#audio-player.minimised .player-header-buttons .player-minimise-btn {
+  margin-top: 5px;
+  transform: rotate(180deg);
+}
+
+/* Hide everything else */
+#audio-player.minimised .prev-btn,
+#audio-player.minimised .next-btn,
+#audio-player.minimised .player-progress,
+#audio-player.minimised .speed-btn {
+  display: none;
+}
+
+.play-pause-btn {
+  view-transition-name: play-pause-btn;
+}
+
+.player-header-buttons {
+  view-transition-name: player-header-buttons;
+}
+
+/* minimised animation speed and easing */
+::view-transition-group(audio-player),
+::view-transition-group(player-title),
+::view-transition-group(play-pause-btn),
+::view-transition-group(player-header-buttons) {
+  animation-duration: 0.3s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* Smooth ease-out */
+}
+/* Subtle vertical slide on the container as it collapses/expands */
+::view-transition-old(audio-player) {
+  animation:
+    0.25s cubic-bezier(0.22, 1, 0.36, 1) both fade-out,
+    0.3s cubic-bezier(0.22, 1, 0.36, 1) both slide-down;
+}
+
+::view-transition-new(audio-player) {
+  animation:
+    0.25s cubic-bezier(0.22, 1, 0.36, 1) both fade-in,
+    0.3s cubic-bezier(0.22, 1, 0.36, 1) both slide-up;
+}
+
+/* Keep the title text from warping/stretching during the morph */
+::view-transition-old(player-title),
+::view-transition-new(player-title) {
+  width: auto;
+  height: auto;
+  object-fit: none;
+}
+
+/* Optional: Align the snapshots to the top-left so they don't jump */
+::view-transition-old(player-title) {
+  object-position: left top;
+}
+
+::view-transition-new(player-title) {
+  object-position: left center;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-down {
+  to {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(6px);
+  }
+}
+
+/* Disable all view transition animations for reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

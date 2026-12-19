@@ -34,3 +34,12 @@ const reveal = new IntersectionObserver(
 );
 
 document.querySelectorAll(".reveal").forEach((element) => reveal.observe(element));
+
+document.querySelectorAll(".progress-bar").forEach(function (slider) {
+  function update() {
+    const percent = ((slider.value - slider.min) / (slider.max - slider.min)) * 100;
+    slider.style.setProperty("--fill", percent + "%");
+  }
+  slider.addEventListener("input", update);
+  update();
+});
