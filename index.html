@@ -477,6 +477,8 @@
           <input
             class="progress-bar"
             type="range"
+            aria-label="Episode progress"
+            aria-valuetext="0 seconds; duration unknown"
             value="0"
             min="0"
             max="100"
@@ -485,7 +487,7 @@
           />
           <span class="total-duration">0:00</span>
         </div>
-        <button type="button" class="speed-btn btn">1x</button>
+        <button type="button" class="speed-btn btn" aria-label="Playback speed, 1 times">1x</button>
       </div>
 
       <audio id="rss-audio"></audio>

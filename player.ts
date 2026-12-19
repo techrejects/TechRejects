@@ -126,6 +126,31 @@ function formatTime(seconds: number) {
   return `${mins}:${paddedSecs}`;
 }
 
+function spokenTime(seconds: number): string {
+  const total = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
+  const parts = [
+    [Math.floor(total / 3600), "hour"],
+    [Math.floor((total % 3600) / 60), "minute"],
+    [total % 60, "second"],
+  ] as const;
+  return (
+    parts
+      .filter(([value]) => value > 0)
+      .map(([value, unit]) => `${value} ${unit}${value === 1 ? "" : "s"}`)
+      .join(" ") || "0 seconds"
+  );
+}
+
+function updateProgressLabel(current: number, duration: number) {
+  const elapsed = spokenTime(current);
+  progressBar.setAttribute(
+    "aria-valuetext",
+    Number.isFinite(duration) && duration > 0
+      ? `${elapsed} of ${spokenTime(duration)}`
+      : `${elapsed}; duration unknown`,
+  );
+}
+
 async function initPlayer() {
   try {
     const response = await fetch(RSS_URL);
@@ -188,6 +213,7 @@ function loadEpisode(index: number, autoPlay = true) {
   progressBar.disabled = false;
   currentTimeEl.textContent = "0:00";
   totalDurationEl.textContent = "0:00";
+  updateProgressLabel(0, NaN);
 
   // Update button states
   prevBtn.disabled = currentIndex === 0;
@@ -204,6 +230,7 @@ function loadEpisode(index: number, autoPlay = true) {
 // Load total duration once audio metadata is fetched
 audioEl.addEventListener("loadedmetadata", () => {
   totalDurationEl.textContent = formatTime(audioEl.duration);
+  updateProgressLabel(audioEl.currentTime, audioEl.duration);
 });
 
 // Update progress bar and elapsed time during playback
@@ -212,6 +239,7 @@ audioEl.addEventListener("timeupdate", () => {
     const percent = (audioEl.currentTime / audioEl.duration) * 100;
     progressBar.value = String(percent);
     currentTimeEl.textContent = formatTime(audioEl.currentTime);
+    updateProgressLabel(audioEl.currentTime, audioEl.duration);
   }
 });
 
@@ -220,6 +248,7 @@ progressBar.addEventListener("input", () => {
   const existingTime = audioEl.currentTime;
   if (audioEl.duration) {
     audioEl.currentTime = (Number(progressBar.value) / 100) * audioEl.duration;
+    updateProgressLabel(audioEl.currentTime, audioEl.duration);
   }
   trackEvent("EpisodeScrub", { existingTime, newTime: audioEl.currentTime });
 });
@@ -267,6 +296,7 @@ speedBtn.addEventListener("click", () => {
   const nextSpeedIndex = (currentSpeedIndex + 1) % speeds.length;
   audioEl.playbackRate = speeds[nextSpeedIndex];
   speedBtn.textContent = `${speeds[nextSpeedIndex]}x`;
+  speedBtn.setAttribute("aria-label", `Playback speed, ${speeds[nextSpeedIndex]} times`);
   trackEvent("EpisodeSpeedChange", { speed: speeds[nextSpeedIndex] });
 });
 

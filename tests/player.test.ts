@@ -58,6 +58,29 @@ async function setup(xml: string, canShare: boolean | null = true) {
   return { dom, window, audio, shared, events, get };
 }
 
+test("announces progress and playback speed as they change", async (t) => {
+  const app = await setup(feed([youtube, undefined]));
+  t.after(() => app.dom.window.close());
+  const progress = app.get<HTMLInputElement>(".progress-bar");
+  const speed = app.get<HTMLButtonElement>(".speed-btn");
+  assert.equal(progress.getAttribute("aria-label"), "Episode progress");
+  assert.equal(progress.getAttribute("aria-valuetext"), "0 seconds; duration unknown");
+  assert.equal(speed.getAttribute("aria-label"), "Playback speed, 1 times");
+  Object.defineProperty(app.audio, "duration", { value: 180, configurable: true });
+  app.audio.dispatchEvent(new app.window.Event("loadedmetadata"));
+  assert.equal(progress.getAttribute("aria-valuetext"), "0 seconds of 3 minutes");
+  app.audio.currentTime = 75;
+  app.audio.dispatchEvent(new app.window.Event("timeupdate"));
+  assert.equal(progress.getAttribute("aria-valuetext"), "1 minute 15 seconds of 3 minutes");
+  progress.value = "50";
+  progress.dispatchEvent(new app.window.Event("input"));
+  assert.equal(progress.getAttribute("aria-valuetext"), "1 minute 30 seconds of 3 minutes");
+  speed.click();
+  assert.equal(speed.getAttribute("aria-label"), "Playback speed, 1.25 times");
+  app.get<HTMLButtonElement>(".next-btn").click();
+  assert.equal(progress.getAttribute("aria-valuetext"), "0 seconds; duration unknown");
+});
+
 test("reports playback actions with the active episode and event properties", async (t) => {
   const app = await setup(feed([youtube, undefined]));
   t.after(() => app.dom.window.close());
