@@ -180,7 +180,6 @@ closeBtn.addEventListener("click", () => {
 minimiseBtn.addEventListener("click", () => {
   const toggleState = () => {
     playerContainer.classList.toggle("minimised");
-    minimiseBtn.textContent = playerContainer.classList.contains("minimised") ? "⌃" : "⌄";
     const isMinimised = playerContainer.classList.contains("minimised");
     footer.style.marginBottom = isMinimised ? "60px" : "120px"; // Adjust footer margin when player is minimised
     trackEvent("EpisodePlayerMinimised", { minimised: isMinimised });

@@ -1266,8 +1266,8 @@ footer .footer-label {
   display: flex;
 }
 #audio-player.minimised .player-header-buttons .player-minimise-btn {
-  margin-top: 0;
-  transition: rotate 180deg;
+  margin-top: 5px;
+  transform: rotate(180deg);
 }
 
 /* Hide everything else */
