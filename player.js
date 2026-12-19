@@ -160,20 +160,30 @@ function currentEpisodeProps() {
   return { title, url };
 }
 
+function listenedBucket() {
+  if (!audioEl.duration) return "0%";
+  const percent = (audioEl.currentTime / audioEl.duration) * 100;
+  return `${Math.floor(percent / 25) * 25}%`;
+}
+
+function trackSkip(via) {
+  const left = currentEpisodeProps();
+  const listened = listenedBucket();
+  trackEvent("EpisodeSkipped", { ...left, via, listened });
+}
+
 // Previous (newer episode)
 prevBtn.addEventListener("click", () => {
   if (currentIndex > 0) {
-    const left = currentEpisodeProps();
+    trackSkip("previous");
     loadEpisode(currentIndex - 1);
-    trackEvent("EpisodePrevious", left);
   }
 });
 // Next (older episode)
 nextBtn.addEventListener("click", () => {
   if (currentIndex < episodes.length - 1) {
-    const left = currentEpisodeProps();
+    trackSkip("next");
     loadEpisode(currentIndex + 1);
-    trackEvent("EpisodeNext", left);
   }
 });
 // Auto-advance when episode ends
