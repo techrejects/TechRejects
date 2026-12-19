@@ -3,6 +3,7 @@ const RSS_URL = "https://www.techrejects.dev/feed.xml";
 interface Episode {
   title: string;
   url: string;
+  youtube?: string;
 }
 
 interface PlausibleWindow extends Window {
@@ -33,6 +34,83 @@ const totalDurationEl = getElement<HTMLElement>(".total-duration");
 const speedBtn = getElement<HTMLButtonElement>(".speed-btn");
 const closeBtn = getElement<HTMLButtonElement>(".player-close-btn");
 const minimiseBtn = getElement<HTMLButtonElement>(".player-minimise-btn");
+const playIcon = getElement<HTMLElement>(".play-pause-btn .player-icon");
+const volumeBtn = getElement<HTMLButtonElement>(".volume-btn");
+const volumeSlider = getElement<HTMLInputElement>(".volume-slider");
+const volumeIcon = getElement<HTMLElement>(".volume-btn .player-icon");
+const shareBtn = getElement<HTMLButtonElement>(".player-share-btn");
+let previousVolume = audioEl.volume || 1;
+
+function shareData(): ShareData | undefined {
+  const episode = episodes[currentIndex];
+  if (!episode?.youtube) return undefined;
+  try {
+    const url = new URL(episode.youtube);
+    if (
+      url.protocol !== "https:" ||
+      !["youtube.com", "www.youtube.com", "youtu.be"].includes(url.hostname)
+    ) {
+      return undefined;
+    }
+    return { title: episode.title, url: url.href };
+  } catch {
+    console.error(`Invalid YouTube URL for episode "${episode.title}": ${episode.youtube}`);
+    return undefined;
+  }
+}
+
+function updateShareControl() {
+  const data = shareData();
+  shareBtn.hidden = !data || !navigator.share || !navigator.canShare?.(data);
+}
+
+shareBtn.addEventListener("click", () => {
+  const data = shareData();
+  if (!data) return;
+  void navigator.share(data).catch((error: unknown) => {
+    if (!(error instanceof DOMException && error.name === "AbortError")) console.error(error);
+  });
+});
+
+function updateVolumeControl() {
+  const volume = audioEl.muted ? 0 : audioEl.volume;
+  if (volume > 0) previousVolume = volume;
+  volumeSlider.value = String(Math.round(volume * 100));
+  volumeSlider.style.setProperty("--fill", `${volume * 100}%`);
+  volumeIcon.classList.toggle("icon-volume", volume > 0.5);
+  volumeIcon.classList.toggle("icon-volume-low", volume > 0 && volume <= 0.5);
+  volumeIcon.classList.toggle("icon-volume-muted", volume === 0);
+  volumeBtn.setAttribute("aria-label", volume === 0 ? "Unmute" : "Mute");
+}
+
+volumeBtn.addEventListener("click", () => {
+  if (audioEl.muted || audioEl.volume === 0) {
+    audioEl.volume = previousVolume;
+    audioEl.muted = false;
+  } else {
+    previousVolume = audioEl.volume;
+    audioEl.muted = true;
+  }
+  updateVolumeControl();
+});
+volumeSlider.addEventListener("input", () => {
+  audioEl.volume = Number(volumeSlider.value) / 100;
+  audioEl.muted = false;
+  updateVolumeControl();
+});
+audioEl.addEventListener("volumechange", updateVolumeControl);
+updateVolumeControl();
+
+function updatePlaybackControl() {
+  const playing = !audioEl.paused && !audioEl.ended;
+  playIcon.classList.toggle("icon-pause", playing);
+  playIcon.classList.toggle("icon-play", !playing);
+  playPauseBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+}
+
+audioEl.addEventListener("play", updatePlaybackControl);
+audioEl.addEventListener("pause", updatePlaybackControl);
+audioEl.addEventListener("ended", updatePlaybackControl);
 
 // Helper to format seconds into M:SS or H:MM:SS
 function formatTime(seconds: number) {
@@ -61,6 +139,14 @@ async function initPlayer() {
         episodes.push({
           title: item.querySelector("title")?.textContent || "Untitled Episode",
           url: audioUrl,
+          youtube:
+            Array.from(item.getElementsByTagNameNS("http://www.w3.org/2005/Atom", "link"))
+              .find(
+                (link) =>
+                  link.getAttribute("rel") === "alternate" &&
+                  link.getAttribute("type") === "text/html",
+              )
+              ?.getAttribute("href") ?? undefined,
         });
       }
     });
@@ -91,6 +177,7 @@ function trackEvent(eventName: string, props: Record<string, unknown> = {}) {
 
 function loadEpisode(index: number, autoPlay = true) {
   currentIndex = index;
+  updateShareControl();
   titleEl.textContent = episodes[currentIndex].title;
   audioEl.src = episodes[currentIndex].url;
 
@@ -109,9 +196,8 @@ function loadEpisode(index: number, autoPlay = true) {
 
   if (autoPlay) {
     void audioEl.play();
-    playPauseBtn.textContent = "⏸";
   } else {
-    playPauseBtn.textContent = "▶";
+    updatePlaybackControl();
   }
 }
 
@@ -142,12 +228,10 @@ progressBar.addEventListener("input", () => {
 playPauseBtn.addEventListener("click", () => {
   if (audioEl.paused) {
     void audioEl.play();
-    playPauseBtn.textContent = "⏸";
 
     trackEvent("EpisodePlay");
   } else {
     audioEl.pause();
-    playPauseBtn.textContent = "▶";
 
     trackEvent("EpisodePaused");
   }
@@ -171,7 +255,7 @@ audioEl.addEventListener("ended", () => {
   if (!lastEpisode) {
     loadEpisode(currentIndex + 1);
   } else {
-    playPauseBtn.textContent = "▶";
+    updatePlaybackControl();
   }
   trackEvent("EpisodeEnded", { lastEpisode });
 });
@@ -198,6 +282,7 @@ minimiseBtn.addEventListener("click", () => {
   const toggleState = () => {
     playerContainer.classList.toggle("minimised");
     const isMinimised = playerContainer.classList.contains("minimised");
+    minimiseBtn.setAttribute("aria-label", isMinimised ? "Expand player" : "Minimise player");
     footer.style.marginBottom = isMinimised ? "60px" : "120px";
     trackEvent("EpisodePlayerMinimised", { minimised: isMinimised });
   };

@@ -7,6 +7,7 @@
 //   title: Hype, hardware and other rejects
 //   date: 2026-12-18T09:00:00Z
 //   audio: audio/2026-12-18-hype-and-hardware.mp3
+//   youtube: https://www.youtube.com/watch?v=example (optional)
 //   duration: 52:14        (optional)
 //   season: 1              (optional)
 //   episode: 3             (optional)
@@ -44,6 +45,7 @@ interface PodcastShow {
 }
 
 interface Episode {
+  youtube?: string;
   duration?: string;
   episode?: string;
   explicit?: boolean;
@@ -137,7 +139,21 @@ async function readEpisode(file: string): Promise<Episode> {
   }
 
   const audio = await audioDetails(details.audio, name);
+  if (details.youtube) {
+    try {
+      const url = new URL(details.youtube);
+      if (
+        url.protocol !== "https:" ||
+        !["youtube.com", "www.youtube.com", "youtu.be"].includes(url.hostname)
+      ) {
+        throw new Error("Invalid YouTube URL");
+      }
+    } catch {
+      throw new Error(`${name}: youtube must be a valid HTTPS YouTube URL.`);
+    }
+  }
   return {
+    youtube: details.youtube || undefined,
     guid: `techrejects-${details.id ?? name.replace(/\.md$/, "")}`,
     title: details.title,
     notes,
@@ -247,6 +263,8 @@ ${episodes.map((episode) => renderEpisode(show, episode)).join("")}  </channel>
 
 function renderEpisode(show: PodcastShow, episode: Episode): string {
   const optional = [
+    episode.youtube &&
+      `      <atom:link rel="alternate" type="text/html" href="${xml(episode.youtube)}" />`,
     episode.duration && `      <itunes:duration>${xml(episode.duration)}</itunes:duration>`,
     episode.season && `      <itunes:season>${xml(episode.season)}</itunes:season>`,
     episode.episode && `      <itunes:episode>${xml(episode.episode)}</itunes:episode>`,

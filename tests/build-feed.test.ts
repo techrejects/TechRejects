@@ -12,6 +12,38 @@ const publishScenarios: Array<[string, string, string[]]> = [
   ["the next day", "2026-12-19T09:00:00Z", ["Follow-up", "Pilot"]],
 ];
 
+test("includes optional YouTube links and rejects invalid ones", async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), "podcast-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const episodes = path.join(root, "episodes");
+  await mkdir(episodes);
+  await writeFile(path.join(root, "episode.mp3"), "audio");
+  const episode = path.join(episodes, "episode.md");
+  const input = (youtube: string) =>
+    `---\ntitle: Test\ndate: 2026-01-01T00:00:00Z\naudio: episode.mp3\nyoutube: ${youtube}\n---\nNotes\n`;
+  const run = () =>
+    spawnSync(
+      process.execPath,
+      [path.resolve(import.meta.dirname, "../.build/scripts/build-feed.js")],
+      {
+        cwd: root,
+        env: { ...process.env, EPISODES_DIR: episodes, FEED_NOW: "2026-12-19T00:00:00Z" },
+        encoding: "utf8",
+      },
+    );
+  await writeFile(episode, input("https://www.youtube.com/watch?v=abc&feature=share"));
+  assert.equal(run().status, 0);
+  assert.match(
+    await readFile(path.join(root, "feed.xml"), "utf8"),
+    /href="https:\/\/www\.youtube\.com\/watch\?v=abc&amp;feature=share"/,
+  );
+  await writeFile(episode, input("javascript:alert(1)"));
+  assert.equal(run().status, 1);
+  await writeFile(episode, input(""));
+  assert.equal(run().status, 0);
+  assert.doesNotMatch(await readFile(path.join(root, "feed.xml"), "utf8"), /rel="alternate"/);
+});
+
 for (const [when, now, expected] of publishScenarios) {
   test(`published episodes ${when}`, async (t) => {
     const root = await mkdtemp(path.join(tmpdir(), "podcast-"));

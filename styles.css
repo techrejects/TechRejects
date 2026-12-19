@@ -560,7 +560,7 @@ footer {
   gap: 20px;
   background: var(--ink);
   border-top: 1px solid var(--line);
-  margin-bottom: 120px;
+  margin-bottom: 140px;
 }
 footer p {
   margin: 0;
@@ -1089,22 +1089,37 @@ footer .footer-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 20px;
 }
 .player-title {
+  min-width: 0;
   font-size: 1.2rem;
   font-weight: bold;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  /* view-transition-name: player-title; */
 }
-.player-header-buttons {
+.player-header-controls {
   gap: 20px;
   display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  view-transition-name: player-header-controls;
+}
+.player-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.volume-slider {
+  width: clamp(80px, 18vw, 250px);
+  cursor: pointer;
 }
 .player-close-btn,
-.player-minimise-btn {
+.player-minimise-btn,
+.player-share-btn,
+.volume-btn {
   background: transparent;
   border: none;
   color: var(--paper);
@@ -1113,12 +1128,50 @@ footer .footer-label {
   cursor: pointer;
 }
 .player-close-btn:hover,
-.player-minimise-btn:hover {
+.player-minimise-btn:hover,
+.player-share-btn:hover,
+.volume-btn:hover {
   color: var(--coral);
 }
 .player-minimise-btn {
-  font-size: 2rem;
-  margin-top: -16px;
+  margin-top: 0;
+}
+.player-icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.icon-play {
+  --icon: url("assets/icons/player-play.svg");
+}
+.icon-pause {
+  --icon: url("assets/icons/player-pause.svg");
+}
+.icon-previous {
+  --icon: url("assets/icons/player-skip-back.svg");
+}
+.icon-next {
+  --icon: url("assets/icons/player-skip-forward.svg");
+}
+.icon-chevron {
+  --icon: url("assets/icons/chevron-down.svg");
+}
+.icon-close {
+  --icon: url("assets/icons/x.svg");
+}
+.icon-volume {
+  --icon: url("assets/icons/volume.svg");
+}
+.icon-volume-low {
+  --icon: url("assets/icons/volume-2.svg");
+}
+.icon-volume-muted {
+  --icon: url("assets/icons/volume-3.svg");
+}
+.icon-share {
+  --icon: url("assets/icons/share.svg");
 }
 .player-progress {
   display: flex;
@@ -1127,20 +1180,22 @@ footer .footer-label {
   width: 100%;
   padding: 0 10px;
 }
-.progress-bar {
+:is(.progress-bar, .volume-slider) {
   appearance: none;
   margin: 18px 0;
-  width: 100%;
   --fill: 50%; /* default fill percentage, will be updated dynamically with JavaScript */
 }
+.progress-bar {
+  width: 100%;
+}
 /* track styles */
-.progress-bar::-webkit-slider-runnable-track {
+:is(.progress-bar, .volume-slider)::-webkit-slider-runnable-track {
   width: 100%;
   height: 8.4px;
   cursor: pointer;
   background: var(--muted);
 }
-.progress-bar::-moz-range-track {
+:is(.progress-bar, .volume-slider)::-moz-range-track {
   appearance: none;
   width: 100%;
   height: 8.4px;
@@ -1148,7 +1203,7 @@ footer .footer-label {
   background: var(--muted);
 }
 /* thumb styles */
-.progress-bar::-webkit-slider-thumb {
+:is(.progress-bar, .volume-slider)::-webkit-slider-thumb {
   appearance: none;
   height: 20px;
   width: 16px;
@@ -1158,7 +1213,7 @@ footer .footer-label {
   appearance: none;
   margin-top: -7px;
 }
-.progress-bar::-moz-range-thumb {
+:is(.progress-bar, .volume-slider)::-moz-range-thumb {
   height: 20px;
   width: 16px;
   border-radius: 3px;
@@ -1166,11 +1221,11 @@ footer .footer-label {
   cursor: e-resize;
 }
 /* progress styles */
-.progress-bar::-moz-range-progress {
+:is(.progress-bar, .volume-slider)::-moz-range-progress {
   height: 8.4px;
   background: var(--lime);
 }
-.progress-bar::-webkit-slider-runnable-track {
+:is(.progress-bar, .volume-slider)::-webkit-slider-runnable-track {
   background: linear-gradient(to right, var(--lime) var(--fill), var(--muted) var(--fill));
 }
 
@@ -1261,12 +1316,12 @@ footer .footer-label {
   order: 1;
 }
 
-#audio-player.minimised .player-header-buttons {
+#audio-player.minimised .player-header-controls {
   order: 3;
   display: flex;
 }
-#audio-player.minimised .player-header-buttons .player-minimise-btn {
-  margin-top: 5px;
+#audio-player.minimised .player-header-controls .player-minimise-btn {
+  margin-top: 0;
   transform: rotate(180deg);
 }
 
@@ -1274,6 +1329,7 @@ footer .footer-label {
 #audio-player.minimised .prev-btn,
 #audio-player.minimised .next-btn,
 #audio-player.minimised .player-progress,
+#audio-player.minimised .player-volume,
 #audio-player.minimised .speed-btn {
   display: none;
 }
@@ -1282,15 +1338,11 @@ footer .footer-label {
   view-transition-name: play-pause-btn;
 }
 
-.player-header-buttons {
-  view-transition-name: player-header-buttons;
-}
-
 /* minimised animation speed and easing */
 ::view-transition-group(audio-player),
 ::view-transition-group(player-title),
 ::view-transition-group(play-pause-btn),
-::view-transition-group(player-header-buttons) {
+::view-transition-group(player-header-controls) {
   animation-duration: 0.3s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* Smooth ease-out */
 }
@@ -1314,6 +1366,12 @@ footer .footer-label {
   height: auto;
   object-fit: none;
 }
+::view-transition-old(player-header-controls),
+::view-transition-new(player-header-controls) {
+  width: auto;
+  height: auto;
+  object-fit: none;
+}
 
 /* Optional: Align the snapshots to the top-left so they don't jump */
 ::view-transition-old(player-title) {
@@ -1322,6 +1380,14 @@ footer .footer-label {
 
 ::view-transition-new(player-title) {
   object-position: left center;
+}
+
+::view-transition-old(player-header-controls) {
+  object-position: right top;
+}
+
+::view-transition-new(player-header-controls) {
+  object-position: right center;
 }
 
 @keyframes fade-out {
