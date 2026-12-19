@@ -1,22 +1,31 @@
 {
   "name": "tech-rejects",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "python3 -m http.server 8000",
+    "build": "tsc --project tsconfig.browser.json",
+    "build:check": "npm run build && git diff --exit-code -- script.js player.js",
+    "build:tools": "tsc --project tsconfig.node.json && cp podcast.json .build/podcast.json",
+    "build:feed": "tsx scripts/build-feed.ts",
+    "dev": "npm run build && python3 -m http.server 8000",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "lint:js": "oxlint --deny-warnings script.js scripts/",
+    "lint:js": "oxlint --deny-warnings script.ts player.ts scripts/",
     "lint:html": "html-validate index.html",
     "lint": "npm run lint:js && npm run lint:html",
-    "test": "node --test",
-    "check:feed": "node scripts/check-feed.mjs",
-    "check": "npm run format:check && npm run lint && npm test && npm run check:feed"
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build:tools && tsx --test scripts/*.test.ts",
+    "check:feed": "tsx scripts/check-feed.ts",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run check:feed && npm run build:check"
   },
   "devDependencies": {
     "@rgrove/parse-xml": "^5.2.0",
+    "@types/node": "^24.19.5",
     "html-validate": "^11.29.0",
     "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0"
+    "oxlint": "^1.97.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
   },
   "engines": {
     "node": "^22.22.0 || >=24.8.0"

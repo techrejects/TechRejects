@@ -1,6 +1,6 @@
 ## Publish a podcast episode
 
-The podcast RSS feed is `https://www.techrejects.dev/feed.xml`. It is built from the episode files in `episodes/` by `scripts/build-feed.mjs`. The audio files are committed to `audio/` and served by the website.
+The podcast RSS feed is `https://www.techrejects.dev/feed.xml`. It is built from the episode files in `episodes/` by `scripts/build-feed.ts`. The audio files are committed to `audio/` and served by the website.
 
 ### 1. Add the episode
 
@@ -26,7 +26,7 @@ The podcast RSS feed is `https://www.techrejects.dev/feed.xml`. It is built from
 
    `title`, `date` and `audio` are required. Optional: `duration`, `season`, `episode`, `explicit` (overrides the show setting in `podcast.json` for this episode) and `id` (see below). Use a UTC timestamp with seconds and a trailing `Z`, as shown above.
 
-4. After editing an episode or `podcast.json`, run `just feed` to rebuild `feed.xml`. You can also run `node scripts/build-feed.mjs` directly.
+4. After editing an episode or `podcast.json`, run `just feed` to rebuild `feed.xml`. You can also run `npm run build:feed` directly.
 5. Run `npm ci` once to install the development tools, then `npm run check`. This runs the same checks as a pull request. It tests release timing automatically and checks that `feed.xml` is valid and up to date without changing your files.
 
 ### 2. Publish
