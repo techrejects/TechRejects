@@ -115,6 +115,7 @@ audioEl.addEventListener("timeupdate", () => {
 // live while dragging; "change" fires once when the drag ends and sends one
 // EpisodeScrub, from where the drag started to where it ended, in whole seconds.
 let scrubStartTime = null;
+let scrubTimer = null;
 
 progressBar.addEventListener("input", () => {
   if (scrubStartTime === null) scrubStartTime = audioEl.currentTime;
@@ -124,12 +125,15 @@ progressBar.addEventListener("input", () => {
 });
 
 progressBar.addEventListener("change", () => {
-  const existingTime = scrubStartTime ?? audioEl.currentTime;
-  scrubStartTime = null;
-  trackEvent("EpisodeScrub", {
-    existingTime: Math.round(existingTime),
-    newTime: Math.round(audioEl.currentTime),
-  });
+  const scrubEndTime = audioEl.currentTime;
+  clearTimeout(scrubTimer);
+  scrubTimer = setTimeout(() => {
+    trackEvent("EpisodeScrub", {
+      existingTime: Math.round(scrubStartTime ?? scrubEndTime),
+      newTime: Math.round(scrubEndTime),
+    });
+    scrubStartTime = null;
+  }, 500);
 });
 
 // Every start of playback, from the Play button or on its own after Next,
