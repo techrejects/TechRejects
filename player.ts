@@ -25,6 +25,7 @@ const playerContainer = getElement<HTMLElement>("#audio-player");
 const audioEl = getElement<HTMLAudioElement>("#rss-audio");
 const footer = getElement<HTMLElement>("footer");
 const titleEl = getElement<HTMLElement>(".player-title");
+const titleText = getElement<HTMLElement>(".player-title-text");
 const playPauseBtn = getElement<HTMLButtonElement>(".play-pause-btn");
 const prevBtn = getElement<HTMLButtonElement>(".prev-btn");
 const nextBtn = getElement<HTMLButtonElement>(".next-btn");
@@ -40,6 +41,29 @@ const volumeSlider = getElement<HTMLInputElement>(".volume-slider");
 const volumeIcon = getElement<HTMLElement>(".volume-btn .player-icon");
 const shareBtn = getElement<HTMLButtonElement>(".player-share-btn");
 let previousVolume = audioEl.volume || 1;
+
+function updateTitleOverflow() {
+  const distance = Math.max(0, titleText.scrollWidth - titleEl.clientWidth);
+  titleEl.classList.toggle("is-overflowing", distance > 1);
+  titleEl.style.setProperty("--title-distance", `${distance}px`);
+  titleEl.style.setProperty("--title-duration", `${Math.max(6, distance / 25 + 3)}s`);
+}
+
+if (typeof ResizeObserver !== "undefined") {
+  const titleObserver = new ResizeObserver(updateTitleOverflow);
+  titleObserver.observe(titleEl);
+  titleObserver.observe(titleText);
+} else {
+  window.addEventListener("resize", updateTitleOverflow);
+}
+void document.fonts?.ready.then(updateTitleOverflow);
+
+const phoneLayout = "(max-width: 767px)";
+if (window.matchMedia(phoneLayout).matches) {
+  playerContainer.classList.add("minimised");
+  minimiseBtn.setAttribute("aria-label", "Expand player");
+  footer.style.marginBottom = "60px";
+}
 
 function shareData(): ShareData | undefined {
   const episode = episodes[currentIndex];
@@ -179,10 +203,12 @@ async function initPlayer() {
     if (episodes.length > 0) {
       loadEpisode(0, false);
     } else {
-      titleEl.textContent = "No audio episodes found.";
+      titleText.textContent = "No audio episodes found.";
+      updateTitleOverflow();
     }
   } catch (error) {
-    titleEl.textContent = "Error loading RSS feed.";
+    titleText.textContent = "Error loading RSS feed.";
+    updateTitleOverflow();
     const message = error instanceof Error ? error.message : String(error);
     trackEvent("EpisodeError", { error: message });
     console.error(error);
@@ -203,7 +229,8 @@ function trackEvent(eventName: string, props: Record<string, unknown> = {}) {
 function loadEpisode(index: number, autoPlay = true) {
   currentIndex = index;
   updateShareControl();
-  titleEl.textContent = episodes[currentIndex].title;
+  titleText.textContent = episodes[currentIndex].title;
+  updateTitleOverflow();
   audioEl.src = episodes[currentIndex].url;
 
   trackEvent("LoadEpisode");

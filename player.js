@@ -12,6 +12,7 @@ const playerContainer = getElement("#audio-player");
 const audioEl = getElement("#rss-audio");
 const footer = getElement("footer");
 const titleEl = getElement(".player-title");
+const titleText = getElement(".player-title-text");
 const playPauseBtn = getElement(".play-pause-btn");
 const prevBtn = getElement(".prev-btn");
 const nextBtn = getElement(".next-btn");
@@ -27,6 +28,27 @@ const volumeSlider = getElement(".volume-slider");
 const volumeIcon = getElement(".volume-btn .player-icon");
 const shareBtn = getElement(".player-share-btn");
 let previousVolume = audioEl.volume || 1;
+function updateTitleOverflow() {
+    const distance = Math.max(0, titleText.scrollWidth - titleEl.clientWidth);
+    titleEl.classList.toggle("is-overflowing", distance > 1);
+    titleEl.style.setProperty("--title-distance", `${distance}px`);
+    titleEl.style.setProperty("--title-duration", `${Math.max(6, distance / 25 + 3)}s`);
+}
+if (typeof ResizeObserver !== "undefined") {
+    const titleObserver = new ResizeObserver(updateTitleOverflow);
+    titleObserver.observe(titleEl);
+    titleObserver.observe(titleText);
+}
+else {
+    window.addEventListener("resize", updateTitleOverflow);
+}
+void document.fonts?.ready.then(updateTitleOverflow);
+const phoneLayout = "(max-width: 767px)";
+if (window.matchMedia(phoneLayout).matches) {
+    playerContainer.classList.add("minimised");
+    minimiseBtn.setAttribute("aria-label", "Expand player");
+    footer.style.marginBottom = "60px";
+}
 function shareData() {
     const episode = episodes[currentIndex];
     if (!episode?.youtube)
@@ -150,11 +172,13 @@ async function initPlayer() {
             loadEpisode(0, false);
         }
         else {
-            titleEl.textContent = "No audio episodes found.";
+            titleText.textContent = "No audio episodes found.";
+            updateTitleOverflow();
         }
     }
     catch (error) {
-        titleEl.textContent = "Error loading RSS feed.";
+        titleText.textContent = "Error loading RSS feed.";
+        updateTitleOverflow();
         const message = error instanceof Error ? error.message : String(error);
         trackEvent("EpisodeError", { error: message });
         console.error(error);
@@ -173,7 +197,8 @@ function trackEvent(eventName, props = {}) {
 function loadEpisode(index, autoPlay = true) {
     currentIndex = index;
     updateShareControl();
-    titleEl.textContent = episodes[currentIndex].title;
+    titleText.textContent = episodes[currentIndex].title;
+    updateTitleOverflow();
     audioEl.src = episodes[currentIndex].url;
     trackEvent("LoadEpisode");
     // Reset progress and timestamps

@@ -16,7 +16,7 @@ const feed = (links: Array<string | undefined>) =>
     )
     .join("")}</channel></rss>`;
 
-async function setup(xml: string, canShare: boolean | null = true) {
+async function setup(xml: string, canShare: boolean | null = true, phone = false) {
   const dom = new JSDOM(html, { url: "http://localhost:8000/", runScripts: "outside-only" });
   const { window } = dom;
   const shared: ShareData[] = [];
@@ -28,7 +28,8 @@ async function setup(xml: string, canShare: boolean | null = true) {
     },
   });
   Object.defineProperty(window, "fetch", { value: async () => ({ text: async () => xml }) });
-  window.matchMedia = () => ({ matches: true }) as MediaQueryList;
+  window.matchMedia = (query) =>
+    ({ matches: query.includes("prefers-reduced-motion") || phone }) as MediaQueryList;
   if (canShare !== null) {
     Object.defineProperty(window.navigator, "canShare", { value: () => canShare });
     Object.defineProperty(window.navigator, "share", {
@@ -57,6 +58,42 @@ async function setup(xml: string, canShare: boolean | null = true) {
   };
   return { dom, window, audio, shared, events, get };
 }
+
+test("scrolls only overflowing episode titles and recalculates on resize", async (t) => {
+  const app = await setup(feed([youtube, undefined]));
+  t.after(() => app.dom.window.close());
+  const title = app.get<HTMLElement>(".player-title");
+  const text = app.get<HTMLElement>(".player-title-text");
+  let width = 100;
+  Object.defineProperty(title, "clientWidth", { get: () => width });
+  Object.defineProperty(text, "scrollWidth", { value: 250 });
+  app.window.dispatchEvent(new app.window.Event("resize"));
+  assert.ok(title.classList.contains("is-overflowing"));
+  assert.equal(title.style.getPropertyValue("--title-distance"), "150px");
+  width = 300;
+  app.window.dispatchEvent(new app.window.Event("resize"));
+  assert.equal(title.classList.contains("is-overflowing"), false);
+  width = 125;
+  app.get<HTMLButtonElement>(".next-btn").click();
+  assert.equal(text.textContent, "Episode 2");
+  assert.equal(title.style.getPropertyValue("--title-distance"), "125px");
+});
+
+test("starts minimised on phone layouts and can be expanded", async (t) => {
+  const app = await setup(feed([youtube]), true, true);
+  t.after(() => app.dom.window.close());
+  const player = app.get("#audio-player");
+  const button = app.get<HTMLButtonElement>(".player-minimise-btn");
+  assert.ok(player.classList.contains("minimised"));
+  assert.equal(button.getAttribute("aria-label"), "Expand player");
+  assert.equal(
+    app.events.some((event) => event.name === "EpisodePlayerMinimised"),
+    false,
+  );
+  button.click();
+  assert.equal(player.classList.contains("minimised"), false);
+  assert.equal(button.getAttribute("aria-label"), "Minimise player");
+});
 
 test("announces progress and playback speed as they change", async (t) => {
   const app = await setup(feed([youtube, undefined]));
@@ -186,7 +223,7 @@ test("playback, episode navigation and minimising update accessible controls", a
   play.click();
   assert.equal(play.getAttribute("aria-label"), "Play");
   next.click();
-  assert.equal(app.get(".player-title").textContent, "Episode 2");
+  assert.equal(app.get(".player-title-text").textContent, "Episode 2");
   assert.equal(next.disabled, true);
   assert.equal(prev.disabled, false);
   const minimise = app.get<HTMLButtonElement>(".player-minimise-btn");
