@@ -16,6 +16,7 @@ The podcast RSS feed is `https://www.techrejects.dev/feed.xml`. It is built from
    title: Episode 1: Pilot
    date: 2026-12-09T18:00:00Z
    audio: audio/2026-12-09-episode-1-pilot.m4a
+   youtube: https://www.youtube.com/watch?v=R763D6Z2B-8
    duration: 0:29:02
    season: 1
    episode: 1
@@ -24,7 +25,7 @@ The podcast RSS feed is `https://www.techrejects.dev/feed.xml`. It is built from
    Show notes, in Markdown. [Links](https://example.com) work.
    ```
 
-   `title`, `date` and `audio` are required. Optional: `duration`, `season`, `episode`, `explicit` (overrides the show setting in `podcast.json` for this episode) and `id` (see below). Use a UTC timestamp with seconds and a trailing `Z`, as shown above.
+   `title`, `date` and `audio` are required. Optional: `youtube` (an HTTPS YouTube episode URL used for sharing), `duration`, `season`, `episode`, `explicit` (overrides the show setting in `podcast.json` for this episode) and `id` (see below). Use a UTC timestamp with seconds and a trailing `Z`, as shown above.
 
 4. After editing an episode or `podcast.json`, run `just feed` to rebuild `feed.xml`. You can also run `npm run build:feed` directly.
 5. Run `npm ci` once to install the development tools, then `npm run check`. This runs the same checks as a pull request. It tests release timing automatically and checks that `feed.xml` is valid and up to date without changing your files.
