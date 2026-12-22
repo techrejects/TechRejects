@@ -21,11 +21,9 @@ async function setup(xml: string, canShare: boolean | null = true, phone = false
   const { window } = dom;
   const shared: ShareData[] = [];
   const events: Array<{ name: string; props: Record<string, unknown> }> = [];
-  Object.defineProperty(window, "Plausible", {
-    value: {
-      trackEvent: (name: string, props: Record<string, unknown>) =>
-        events.push({ name, props: { ...props } }),
-    },
+  Object.defineProperty(window, "plausible", {
+    value: (name: string, options: { props: Record<string, unknown> }) =>
+      events.push({ name, props: { ...options.props } }),
   });
   Object.defineProperty(window, "fetch", { value: async () => ({ text: async () => xml }) });
   window.matchMedia = (query) =>
@@ -130,6 +128,8 @@ test("reports playback actions with the active episode and event properties", as
   const progress = app.get<HTMLInputElement>(".progress-bar");
   progress.value = "50";
   progress.dispatchEvent(new app.window.Event("input"));
+  progress.dispatchEvent(new app.window.Event("change"));
+  await new Promise((resolve) => setTimeout(resolve, 550));
   app.get<HTMLButtonElement>(".speed-btn").click();
   const minimise = app.get<HTMLButtonElement>(".player-minimise-btn");
   minimise.click();
@@ -139,18 +139,17 @@ test("reports playback actions with the active episode and event properties", as
   app.get<HTMLButtonElement>(".prev-btn").click();
   app.get<HTMLButtonElement>(".player-close-btn").click();
   assert.deepEqual(app.events, [
-    { name: "LoadEpisode", props: first },
     { name: "EpisodePlay", props: first },
     { name: "EpisodePaused", props: first },
     { name: "EpisodeScrub", props: { ...first, existingTime: 20, newTime: 100 } },
     { name: "EpisodeSpeedChange", props: { ...first, speed: 1.25 } },
     { name: "EpisodePlayerMinimised", props: { ...first, minimised: true } },
     { name: "EpisodePlayerMinimised", props: { ...first, minimised: false } },
-    { name: "LoadEpisode", props: second },
-    { name: "EpisodeNext", props: second },
+    { name: "EpisodeSkipped", props: { ...first, via: "next", listened: "50%" } },
+    { name: "EpisodePlay", props: second },
     { name: "EpisodeEnded", props: { ...second, lastEpisode: true } },
-    { name: "LoadEpisode", props: first },
-    { name: "EpisodePrevious", props: first },
+    { name: "EpisodeSkipped", props: { ...second, via: "previous", listened: "50%" } },
+    { name: "EpisodePlay", props: first },
     { name: "EpisodePlayerClosed", props: first },
   ]);
 });
