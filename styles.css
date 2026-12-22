@@ -367,9 +367,18 @@ h2 em {
   overflow: hidden;
   white-space: nowrap;
 }
-.marquee div {
+.marquee-track {
+  display: flex;
+  will-change: transform;
   width: max-content;
   animation: marquee 28s linear infinite;
+}
+.marquee-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex: 0 0 auto;
+  min-width: 100vw;
 }
 .marquee span {
   margin: 0 20px;
@@ -377,6 +386,14 @@ h2 em {
 .marquee b {
   color: var(--coral);
   font-size: 0.7em;
+}
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 .section {
   padding: clamp(80px, 12vw, 160px) clamp(24px, 10vw, 168px);
@@ -571,11 +588,6 @@ footer .footer-copyright {
   grid-column: 1 / -1;
   text-align: center;
   margin-top: 10px;
-}
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
 }
 @keyframes orbit {
   to {
