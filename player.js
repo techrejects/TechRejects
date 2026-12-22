@@ -66,12 +66,14 @@ async function initPlayer() {
     }
 }
 function trackEvent(eventName, props = {}) {
-    const plausible = window.Plausible;
+    const plausible = window.plausible;
     if (plausible) {
-        plausible.trackEvent(eventName, {
-            title: episodes[currentIndex]?.title || "Unknown Episode",
-            url: episodes[currentIndex]?.url || "Unknown URL",
-            ...props,
+        plausible(eventName, {
+            props: {
+                title: episodes[currentIndex]?.title || "Unknown Episode",
+                url: episodes[currentIndex]?.url || "Unknown URL",
+                ...props,
+            },
         });
     }
 }
@@ -79,7 +81,6 @@ function loadEpisode(index, autoPlay = true) {
     currentIndex = index;
     titleEl.textContent = episodes[currentIndex].title;
     audioEl.src = episodes[currentIndex].url;
-    trackEvent("LoadEpisode");
     // Reset progress and timestamps
     progressBar.value = "0";
     progressBar.disabled = false;
@@ -105,13 +106,34 @@ audioEl.addEventListener("timeupdate", () => {
         currentTimeEl.textContent = formatTime(audioEl.currentTime);
     }
 });
-// Scrubbing / seeking when user drags or clicks the progress bar
+// Scrubbing / seeking when user drags or clicks the progress bar. "input" seeks
+// live while dragging; "change" fires once when the drag ends. The event waits
+// 500 ms so holding an arrow key sends one EpisodeScrub, from where the scrub
+// started to where it ended, in whole seconds.
+let scrubStartTime = null;
+let scrubTimer;
 progressBar.addEventListener("input", () => {
-    const existingTime = audioEl.currentTime;
+    if (scrubStartTime === null)
+        scrubStartTime = audioEl.currentTime;
     if (audioEl.duration) {
         audioEl.currentTime = (Number(progressBar.value) / 100) * audioEl.duration;
     }
-    trackEvent("EpisodeScrub", { existingTime, newTime: audioEl.currentTime });
+});
+progressBar.addEventListener("change", () => {
+    const scrubEndTime = audioEl.currentTime;
+    clearTimeout(scrubTimer);
+    scrubTimer = setTimeout(() => {
+        trackEvent("EpisodeScrub", {
+            existingTime: Math.round(scrubStartTime ?? scrubEndTime),
+            newTime: Math.round(scrubEndTime),
+        });
+        scrubStartTime = null;
+    }, 500);
+});
+// Every start of playback, from the Play button or on its own after Next,
+// Previous or the end of an episode, sends one EpisodePlay.
+audioEl.addEventListener("play", () => {
+    trackEvent("EpisodePlay");
 });
 function updatePlaybackButton() {
     const playing = !audioEl.paused && !audioEl.ended;
@@ -125,32 +147,50 @@ audioEl.addEventListener("ended", updatePlaybackButton);
 playPauseBtn.addEventListener("click", () => {
     if (audioEl.paused) {
         void audioEl.play().catch(() => updatePlaybackButton());
-        trackEvent("EpisodePlay");
     }
     else {
         audioEl.pause();
         trackEvent("EpisodePaused");
     }
 });
+// The episode playing now, to report on the episode that is left or ended.
+function currentEpisodeProps() {
+    const { title, url } = episodes[currentIndex];
+    return { title, url };
+}
+function listenedBucket() {
+    if (!audioEl.duration)
+        return "0%";
+    const percent = (audioEl.currentTime / audioEl.duration) * 100;
+    return `${Math.floor(percent / 25) * 25}%`;
+}
+function trackSkip(via) {
+    const left = currentEpisodeProps();
+    const listened = listenedBucket();
+    trackEvent("EpisodeSkipped", { ...left, via, listened });
+}
 // Previous (newer episode)
 prevBtn.addEventListener("click", () => {
-    if (currentIndex > 0)
+    if (currentIndex > 0) {
+        trackSkip("previous");
         loadEpisode(currentIndex - 1);
-    trackEvent("EpisodePrevious");
+    }
 });
 // Next (older episode)
 nextBtn.addEventListener("click", () => {
-    if (currentIndex < episodes.length - 1)
+    if (currentIndex < episodes.length - 1) {
+        trackSkip("next");
         loadEpisode(currentIndex + 1);
-    trackEvent("EpisodeNext");
+    }
 });
 // Auto-advance when episode ends
 audioEl.addEventListener("ended", () => {
+    const ended = currentEpisodeProps();
     const lastEpisode = currentIndex === episodes.length - 1;
     if (!lastEpisode) {
         loadEpisode(currentIndex + 1);
     }
-    trackEvent("EpisodeEnded", { lastEpisode });
+    trackEvent("EpisodeEnded", { ...ended, lastEpisode });
 });
 // playback speed control
 speedBtn.addEventListener("click", () => {
