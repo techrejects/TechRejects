@@ -1128,10 +1128,7 @@ footer .footer-label {
 .player-minimise-btn:hover {
   color: var(--coral);
 }
-.player-minimise-btn {
-  font-size: 2rem;
-  margin-top: -16px;
-}
+
 .player-progress {
   display: flex;
   align-items: center;
@@ -1278,7 +1275,6 @@ footer .footer-label {
   display: flex;
 }
 #audio-player.minimised .player-header-buttons .player-minimise-btn {
-  margin-top: 5px;
   transform: rotate(180deg);
 }
 
@@ -1366,5 +1362,68 @@ footer .footer-label {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* Shared interface icons inherit the colour of their control or link. */
+.icon {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.play-pause-btn .icon {
+  fill: currentColor;
+  stroke: none;
+}
+.icon-external {
+  width: 0.95em;
+  height: 0.95em;
+  vertical-align: -0.1em;
+}
+.player-header-buttons button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+.player-header-buttons button:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+.player-buttons .btn {
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+}
+
+@media (max-width: 600px) {
+  .player-header {
+    gap: 8px;
+  }
+  .player-title {
+    min-width: 0;
+  }
+  .player-header-buttons {
+    gap: 4px;
+  }
+  .player-controls {
+    flex-wrap: wrap;
+  }
+  .player-buttons {
+    gap: 12px;
+  }
+  .player-progress {
+    order: 3;
+    padding: 0;
+  }
+  #audio-player.minimised {
+    gap: 8px;
   }
 }
