@@ -2,7 +2,7 @@
 title: Episode-2: Trust issues with AI
 date: 2026-12-23T18:00:00Z
 audio: audio/2026-12-23-Episode-2-Trust-issues-with-AI.mp3
-youtube: https://www.youtube.com/watch?v=R763D6Z2B-8
+youtube: https://www.youtube.com/watch?v=ZMKQp4MseNs
 duration: 0:33:53
 season: 1
 episode: 2
