@@ -8,7 +8,7 @@ const mainEnd = body.indexOf("</main>") + "</main>".length;
 const rootPaths = (html: string) =>
   html
     .replace(/href="#(about|watch|signal|hosts|feedback)"/g, 'href="/#$1"')
-    .replace(/href="#top"/g, 'href="/"')
+    .replace(/href="#top"/g, 'href="/#top"')
     .replace(/(src|href)="(assets\/|feed\.xml)/g, '$1="/$2');
 export const header = rootPaths(body.slice(0, mainStart)).replace(
   '<a href="/#watch">Watch</a>',
