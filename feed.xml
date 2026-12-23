@@ -21,6 +21,29 @@
     <itunes:explicit>true</itunes:explicit>
     <itunes:type>episodic</itunes:type>
     <item>
+      <title>Episode-2: Trust issues with AI</title>
+      <itunes:title>Episode-2: Trust issues with AI</itunes:title>
+      <link>https://www.techrejects.dev/</link>
+      <guid isPermaLink="false">techrejects-2026-12-23-Episode-2-Trust-issues-with-AI</guid>
+      <pubDate>Wed, 23 Dec 2026 18:00:00 GMT</pubDate>
+      <description>The first proper episode where Nigel and Luke talk about cloud harnesses in the LLM world, and trying to let go more when using agentic workflows as a “quick” opening. Then discussion about being the human in the loop, where Nigel explains how he’s struggling with using an LLM in an agentic world. Then, to close we discuss what tools we are enjoying at the moment to help with our developer experience.
+
+**Links mentioned:**
+
+- Hunk: &lt;https://github.com/modem-dev/hunk&gt;
+- Orca: &lt;https://orca.dev/&gt;
+- Tech Rejects website: &lt;https://techrejects.dev&gt;</description>
+      <content:encoded><![CDATA[<p>The first proper episode where Nigel and Luke talk about cloud harnesses in the LLM world, and trying to let go more when using agentic workflows as a “quick” opening. Then discussion about being the human in the loop, where Nigel explains how he’s struggling with using an LLM in an agentic world. Then, to close we discuss what tools we are enjoying at the moment to help with our developer experience.</p>
+<p>**Links mentioned:**</p>
+<p>- Hunk: &lt;<a href="https://github.com/modem-dev/hunk&gt">https://github.com/modem-dev/hunk&gt</a>;<br />- Orca: &lt;<a href="https://orca.dev/&gt">https://orca.dev/&gt</a>;<br />- Tech Rejects website: &lt;<a href="https://techrejects.dev&gt">https://techrejects.dev&gt</a>;</p>]]></content:encoded>
+      <enclosure url="https://www.techrejects.dev/audio/2026-12-23-Episode-2-Trust-issues-with-AI.mp3" length="81337226" type="audio/mpeg" />
+      <itunes:episodeType>full</itunes:episodeType>
+      <atom:link rel="alternate" type="text/html" href="https://www.youtube.com/watch?v=R763D6Z2B-8" />
+      <itunes:duration>0:33:53</itunes:duration>
+      <itunes:season>1</itunes:season>
+      <itunes:episode>2</itunes:episode>
+    </item>
+    <item>
       <title>Episode 1: Pilot</title>
       <itunes:title>Episode 1: Pilot</itunes:title>
       <link>https://www.techrejects.dev/</link>
