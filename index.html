@@ -480,22 +480,31 @@
 
     <div id="audio-player">
       <div class="player-header">
-        <div class="player-title">Loading latest episode...</div>
-        <div class="player-header-buttons">
-          <button
-            type="button"
-            class="player-minimise-btn"
-            aria-label="Minimise player"
-            aria-expanded="true"
-          >
-            <svg class="icon" aria-hidden="true" focusable="false">
-              <use href="./assets/icons/interface.svg#chevron-down"></use>
-            </svg>
+        <div class="player-title">
+          <span class="player-title-text">Loading latest episode...</span>
+        </div>
+        <div class="player-header-controls">
+          <div class="player-volume">
+            <button type="button" class="volume-btn" aria-label="Mute">
+              <span class="player-icon icon-volume" aria-hidden="true"></span>
+            </button>
+            <input
+              class="volume-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="100"
+              aria-label="Volume"
+            />
+          </div>
+          <button type="button" class="player-share-btn" aria-label="Share episode" hidden>
+            <span class="player-icon icon-share" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="player-minimise-btn" aria-label="Minimise player">
+            <span class="player-icon icon-chevron" aria-hidden="true"></span>
           </button>
           <button type="button" class="player-close-btn" aria-label="Close player">
-            <svg class="icon" aria-hidden="true" focusable="false">
-              <use href="./assets/icons/interface.svg#close"></use>
-            </svg>
+            <span class="player-icon icon-close" aria-hidden="true"></span>
           </button>
         </div>
       </div>
@@ -503,19 +512,13 @@
       <div class="player-controls">
         <div class="player-buttons">
           <button type="button" class="prev-btn btn" aria-label="Previous episode" disabled>
-            <svg class="icon" aria-hidden="true" focusable="false">
-              <use href="./assets/icons/interface.svg#previous"></use>
-            </svg>
+            <span class="player-icon icon-previous" aria-hidden="true"></span>
           </button>
           <button type="button" class="play-pause-btn btn" aria-label="Play" disabled>
-            <svg class="icon" aria-hidden="true" focusable="false">
-              <use href="./assets/icons/interface.svg#play"></use>
-            </svg>
+            <span class="player-icon icon-play" aria-hidden="true"></span>
           </button>
           <button type="button" class="next-btn btn" aria-label="Next episode" disabled>
-            <svg class="icon" aria-hidden="true" focusable="false">
-              <use href="./assets/icons/interface.svg#next"></use>
-            </svg>
+            <span class="player-icon icon-next" aria-hidden="true"></span>
           </button>
         </div>
         <div class="player-progress">
@@ -523,6 +526,8 @@
           <input
             class="progress-bar"
             type="range"
+            aria-label="Episode progress"
+            aria-valuetext="0 seconds; duration unknown"
             value="0"
             min="0"
             max="100"
@@ -531,7 +536,7 @@
           />
           <span class="total-duration">0:00</span>
         </div>
-        <button type="button" class="speed-btn btn">1x</button>
+        <button type="button" class="speed-btn btn" aria-label="Playback speed, 1 times">1x</button>
       </div>
 
       <audio id="rss-audio"></audio>

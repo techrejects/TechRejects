@@ -2,6 +2,7 @@
 title: Episode title
 date: 2026-12-18T09:00:00Z
 audio: audio/2026-12-18-episode-title.mp3
+youtube: https://www.youtube.com/watch?v=R763D6Z2B-8
 duration: 45:00
 season: 1
 episode: 1
