@@ -1466,3 +1466,43 @@ footer .footer-label {
     animation: none !important;
   }
 }
+
+/* Video archive and episode metadata */
+.archive {
+  max-width: 1200px;
+  margin: 0 auto;
+  min-height: 60vh;
+}
+.archive h1 {
+  font-size: clamp(3rem, 7vw, 6rem);
+}
+.archive-videos {
+  display: grid;
+  gap: 3rem;
+  margin-top: 3rem;
+}
+.video-details {
+  padding: 1.25rem 0;
+}
+.video-details h3 {
+  margin: 0 0 0.4rem;
+}
+.video-details time {
+  opacity: 0.75;
+}
+.video-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+.video-tags li {
+  background: var(--coral);
+  color: var(--paper);
+  padding: 0.35rem 0.7rem;
+  font: 500 0.7rem var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}

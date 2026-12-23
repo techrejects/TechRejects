@@ -3,28 +3,34 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --project tsconfig.browser.json",
+    "build": "npm run build:browser && node scripts/prepare-site.mjs && next build",
     "build:check": "npm run build && git diff --exit-code -- script.js player.js",
     "build:tools": "tsc --project tsconfig.node.json && cp podcast.json .build/podcast.json",
     "build:feed": "tsx scripts/build-feed.ts",
-    "dev": "npm run build && python3 -m http.server 8000",
+    "dev": "npm run build:browser && node scripts/prepare-site.mjs && next dev",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "lint:js": "oxlint --deny-warnings script.ts player.ts scripts/ tests/",
+    "lint:js": "oxlint --deny-warnings script.ts player.ts scripts/ tests/ app/ lib/",
     "lint:html": "html-validate index.html",
     "lint": "npm run lint:js && npm run lint:html",
     "typecheck": "tsc --noEmit",
     "test": "npm run build:tools && tsx --test tests/*.test.ts",
     "check:feed": "tsx scripts/check-feed.ts",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run check:feed && npm run build:check"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run check:feed && npm run build:check",
+    "build:browser": "tsc --project tsconfig.browser.json"
   },
   "dependencies": {
-    "@tabler/icons": "^3.60.0"
+    "@tabler/icons": "^3.60.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@rgrove/parse-xml": "^5.2.0",
     "@types/jsdom": "^30.0.0",
     "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "html-validate": "^11.29.0",
     "jsdom": "^29.1.1",
     "oxfmt": "^0.82.0",
