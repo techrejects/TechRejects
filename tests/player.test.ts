@@ -107,13 +107,16 @@ test("announces progress and playback speed as they change", async (t) => {
   app.audio.currentTime = 75;
   app.audio.dispatchEvent(new app.window.Event("timeupdate"));
   assert.equal(progress.getAttribute("aria-valuetext"), "1 minute 15 seconds of 3 minutes");
+  assert.equal(progress.style.getPropertyValue("--fill"), `${progress.value}%`);
   progress.value = "50";
   progress.dispatchEvent(new app.window.Event("input"));
   assert.equal(progress.getAttribute("aria-valuetext"), "1 minute 30 seconds of 3 minutes");
+  assert.equal(progress.style.getPropertyValue("--fill"), "50%");
   speed.click();
   assert.equal(speed.getAttribute("aria-label"), "Playback speed, 1.25 times");
   app.get<HTMLButtonElement>(".next-btn").click();
   assert.equal(progress.getAttribute("aria-valuetext"), "0 seconds; duration unknown");
+  assert.equal(progress.style.getPropertyValue("--fill"), "0%");
 });
 
 test("reports playback actions with the active episode and event properties", async (t) => {

@@ -173,6 +173,11 @@ footer a:hover {
   border: 0;
   font: 500 0.75rem var(--mono);
   text-transform: uppercase;
+  cursor: pointer;
+}
+.menu-toggle .icon-menu {
+  width: 28px;
+  height: 28px;
 }
 .hero {
   min-height: 780px;
@@ -1228,7 +1233,7 @@ footer .footer-label {
 :is(.progress-bar, .volume-slider) {
   appearance: none;
   margin: 18px 0;
-  --fill: 50%; /* default fill percentage, will be updated dynamically with JavaScript */
+  --fill: 0%; /* updated dynamically with JavaScript */
 }
 .progress-bar {
   width: 100%;

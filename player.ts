@@ -163,6 +163,10 @@ function spokenTime(seconds: number): string {
   );
 }
 
+function updateProgressFill() {
+  progressBar.style.setProperty("--fill", `${progressBar.value}%`);
+}
+
 function updateProgressLabel(current: number, duration: number) {
   const elapsed = spokenTime(current);
   progressBar.setAttribute(
@@ -235,6 +239,7 @@ function loadEpisode(index: number, autoPlay = true) {
 
   // Reset progress and timestamps
   progressBar.value = "0";
+  updateProgressFill();
   progressBar.disabled = false;
   currentTimeEl.textContent = "0:00";
   totalDurationEl.textContent = "0:00";
@@ -263,6 +268,7 @@ audioEl.addEventListener("timeupdate", () => {
   if (audioEl.duration) {
     const percent = (audioEl.currentTime / audioEl.duration) * 100;
     progressBar.value = String(percent);
+    updateProgressFill();
     currentTimeEl.textContent = formatTime(audioEl.currentTime);
     updateProgressLabel(audioEl.currentTime, audioEl.duration);
   }
@@ -276,6 +282,7 @@ let scrubStartTime: number | null = null;
 let scrubTimer: ReturnType<typeof setTimeout> | undefined;
 
 progressBar.addEventListener("input", () => {
+  updateProgressFill();
   if (scrubStartTime === null) scrubStartTime = audioEl.currentTime;
   if (audioEl.duration) {
     audioEl.currentTime = (Number(progressBar.value) / 100) * audioEl.duration;
