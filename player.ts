@@ -6,16 +6,17 @@ interface Episode {
   youtube?: string;
 }
 
-type PlayerEvent =
-  | "EpisodeError"
-  | "EpisodeScrub"
-  | "EpisodePlay"
-  | "EpisodePaused"
-  | "EpisodeSkipped"
-  | "EpisodeEnded"
-  | "EpisodeSpeedChange"
-  | "EpisodePlayerClosed"
-  | "EpisodePlayerMinimised";
+enum PlayerEvent {
+  EpisodeError = "EpisodeError",
+  EpisodeScrub = "EpisodeScrub",
+  EpisodePlay = "EpisodePlay",
+  EpisodePaused = "EpisodePaused",
+  EpisodeSkipped = "EpisodeSkipped",
+  EpisodeEnded = "EpisodeEnded",
+  EpisodeSpeedChange = "EpisodeSpeedChange",
+  EpisodePlayerClosed = "EpisodePlayerClosed",
+  EpisodePlayerMinimised = "EpisodePlayerMinimised",
+}
 
 interface PlausibleWindow extends Window {
   plausible?: (eventName: string, options?: { props?: Record<string, unknown> }) => void;
@@ -223,7 +224,7 @@ async function initPlayer(): Promise<void> {
     titleText.textContent = "Error loading RSS feed.";
     updateTitleOverflow();
     const message = error instanceof Error ? error.message : String(error);
-    trackEvent("EpisodeError", { error: message });
+    trackEvent(PlayerEvent.EpisodeError, { error: message });
     console.error(error);
   }
 }
@@ -307,7 +308,7 @@ progressBar.addEventListener("change", () => {
   const scrubEndTime = audioEl.currentTime;
   clearTimeout(scrubTimer);
   scrubTimer = setTimeout(() => {
-    trackEvent("EpisodeScrub", {
+    trackEvent(PlayerEvent.EpisodeScrub, {
       existingTime: Math.round(scrubStartTime ?? scrubEndTime),
       newTime: Math.round(scrubEndTime),
     });
@@ -318,7 +319,7 @@ progressBar.addEventListener("change", () => {
 // Every start of playback, from the Play button or on its own after Next,
 // Previous or the end of an episode, sends one EpisodePlay.
 audioEl.addEventListener("play", () => {
-  trackEvent("EpisodePlay");
+  trackEvent(PlayerEvent.EpisodePlay);
 });
 
 // Play / Pause toggle
@@ -328,7 +329,7 @@ playPauseBtn.addEventListener("click", () => {
   } else {
     audioEl.pause();
 
-    trackEvent("EpisodePaused");
+    trackEvent(PlayerEvent.EpisodePaused);
   }
 });
 
@@ -349,7 +350,7 @@ function listenedBucket(): string {
 function trackSkip(via: "next" | "previous"): void {
   const left = currentEpisodeProps();
   const listened = listenedBucket();
-  trackEvent("EpisodeSkipped", { ...left, via, listened });
+  trackEvent(PlayerEvent.EpisodeSkipped, { ...left, via, listened });
 }
 
 // Previous (newer episode)
@@ -377,7 +378,7 @@ audioEl.addEventListener("ended", () => {
   } else {
     updatePlaybackControl();
   }
-  trackEvent("EpisodeEnded", { ...ended, lastEpisode });
+  trackEvent(PlayerEvent.EpisodeEnded, { ...ended, lastEpisode });
 });
 
 // playback speed control
@@ -389,7 +390,7 @@ speedBtn.addEventListener("click", () => {
   audioEl.playbackRate = speed;
   speedBtn.textContent = `${speed}x`;
   speedBtn.setAttribute("aria-label", `Playback speed, ${speed} times`);
-  trackEvent("EpisodeSpeedChange", { speed });
+  trackEvent(PlayerEvent.EpisodeSpeedChange, { speed });
 });
 
 // Close player button
@@ -397,7 +398,7 @@ closeBtn.addEventListener("click", () => {
   playerContainer.style.display = "none";
   footer.style.marginBottom = "0"; // Reset footer margin when player is closed
   audioEl.pause();
-  trackEvent("EpisodePlayerClosed");
+  trackEvent(PlayerEvent.EpisodePlayerClosed);
 });
 
 minimiseBtn.addEventListener("click", () => {
@@ -406,7 +407,7 @@ minimiseBtn.addEventListener("click", () => {
     const isMinimised = playerContainer.classList.contains("minimised");
     minimiseBtn.setAttribute("aria-label", isMinimised ? "Expand player" : "Minimise player");
     footer.style.marginBottom = isMinimised ? "60px" : "120px";
-    trackEvent("EpisodePlayerMinimised", { minimised: isMinimised });
+    trackEvent(PlayerEvent.EpisodePlayerMinimised, { minimised: isMinimised });
   };
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (document.startViewTransition && !prefersReducedMotion) {
