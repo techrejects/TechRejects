@@ -200,11 +200,14 @@ function trackEvent(eventName, props = {}) {
     }
 }
 function loadEpisode(index, autoPlay = true) {
+    const episode = episodes[index];
+    if (!episode)
+        throw new Error(`No episode at index ${index}.`);
     currentIndex = index;
     updateShareControl();
-    titleText.textContent = episodes[currentIndex].title;
+    titleText.textContent = episode.title;
     updateTitleOverflow();
-    audioEl.src = episodes[currentIndex].url;
+    audioEl.src = episode.url;
     // Reset progress and timestamps
     progressBar.value = "0";
     updateProgressFill();
@@ -281,7 +284,10 @@ playPauseBtn.addEventListener("click", () => {
 });
 // The episode playing now, to report on the episode that is left or ended.
 function currentEpisodeProps() {
-    const { title, url } = episodes[currentIndex];
+    const episode = episodes[currentIndex];
+    if (!episode)
+        throw new Error(`No episode at index ${currentIndex}.`);
+    const { title, url } = episode;
     return { title, url };
 }
 function listenedBucket() {
@@ -326,10 +332,11 @@ speedBtn.addEventListener("click", () => {
     const speeds = [1, 1.25, 1.5, 2];
     const currentSpeedIndex = speeds.indexOf(audioEl.playbackRate);
     const nextSpeedIndex = (currentSpeedIndex + 1) % speeds.length;
-    audioEl.playbackRate = speeds[nextSpeedIndex];
-    speedBtn.textContent = `${speeds[nextSpeedIndex]}x`;
-    speedBtn.setAttribute("aria-label", `Playback speed, ${speeds[nextSpeedIndex]} times`);
-    trackEvent("EpisodeSpeedChange", { speed: speeds[nextSpeedIndex] });
+    const speed = speeds[nextSpeedIndex] ?? 1;
+    audioEl.playbackRate = speed;
+    speedBtn.textContent = `${speed}x`;
+    speedBtn.setAttribute("aria-label", `Playback speed, ${speed} times`);
+    trackEvent("EpisodeSpeedChange", { speed });
 });
 // Close player button
 closeBtn.addEventListener("click", () => {
@@ -355,4 +362,4 @@ minimiseBtn.addEventListener("click", () => {
     }
 });
 // Initialize the player on page load
-initPlayer();
+void initPlayer();

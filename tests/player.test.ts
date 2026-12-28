@@ -164,6 +164,7 @@ test("shares the current episode only when its YouTube URL is shareable", async 
   assert.equal(share.hidden, false);
   share.click();
   assert.equal(app.shared.length, 1);
+  assert.ok(app.shared[0]);
   assert.equal(app.shared[0].title, "Episode 1");
   assert.equal(app.shared[0].url, youtube);
   app.get<HTMLButtonElement>(".next-btn").click();

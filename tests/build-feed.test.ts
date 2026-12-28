@@ -129,6 +129,7 @@ for (const [scenario, id, audio, now, expected] of [
     assert.equal(status, 1);
     assert.match(stderr, /pilot\.md/);
     assert.match(stderr, /second\.md/);
+    assert.ok(expected !== undefined);
     assert.ok(stderr.includes(expected), stderr);
     assert.equal(await readFile(feed, "utf8"), "existing feed");
   });

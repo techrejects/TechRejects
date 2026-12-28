@@ -71,7 +71,60 @@ const AUDIO_TYPES: Record<string, string> = {
 };
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
-const show = JSON.parse(await readFile(path.join(repoRoot, "podcast.json"), "utf8")) as PodcastShow;
+export function parsePodcastShow(value: unknown): PodcastShow {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error("podcast.json must contain a show object.");
+  }
+  const fields: Record<string, unknown> = Object.fromEntries(Object.entries(value));
+  const requiredString = (name: string): string => {
+    const field: unknown = fields[name];
+    if (typeof field !== "string" || !field.trim()) {
+      throw new Error(`podcast.json: ${name} must be a non-empty string.`);
+    }
+    return field;
+  };
+  if (typeof fields.explicit !== "boolean")
+    throw new Error("podcast.json: explicit must be a boolean.");
+  if (fields.ownerEmail !== undefined && typeof fields.ownerEmail !== "string") {
+    throw new Error("podcast.json: ownerEmail must be a string.");
+  }
+  if (!Array.isArray(fields.categories))
+    throw new Error("podcast.json: categories must be an array.");
+  const categories: PodcastShow["categories"] = fields.categories.map((category: unknown) => {
+    if (typeof category !== "object" || category === null || Array.isArray(category)) {
+      throw new Error("podcast.json: each category must be an object.");
+    }
+    const entry: Record<string, unknown> = Object.fromEntries(Object.entries(category));
+    if (
+      typeof entry.name !== "string" ||
+      !entry.name.trim() ||
+      (entry.sub !== undefined && typeof entry.sub !== "string")
+    ) {
+      throw new Error(
+        "podcast.json: each category needs a name and an optional string subcategory.",
+      );
+    }
+    return { name: entry.name, sub: entry.sub };
+  });
+  return {
+    author: requiredString("author"),
+    categories,
+    copyright: requiredString("copyright"),
+    description: requiredString("description"),
+    explicit: fields.explicit,
+    feedUrl: requiredString("feedUrl"),
+    image: requiredString("image"),
+    language: requiredString("language"),
+    ownerEmail: fields.ownerEmail,
+    ownerName: requiredString("ownerName"),
+    siteUrl: requiredString("siteUrl"),
+    title: requiredString("title"),
+    type: requiredString("type"),
+  };
+}
+const show: PodcastShow = parsePodcastShow(
+  JSON.parse(await readFile(path.join(repoRoot, "podcast.json"), "utf8")) as unknown,
+);
 const episodesDir = process.env.EPISODES_DIR ?? path.join(repoRoot, "episodes");
 // Audio paths are relative to the folder above episodes/, which is the repository root.
 const siteRoot = path.dirname(path.resolve(episodesDir));
@@ -123,22 +176,24 @@ async function readEpisode(file: string): Promise<Episode> {
   const name = path.basename(file);
   const { details, notes } = parseEpisodeFile(await readFile(file, "utf8"), name);
 
-  for (const field of ["title", "date", "audio"]) {
+  for (const field of ["title", "date", "audio"] as const) {
     if (!details[field]) throw new Error(`${name}: "${field}" is missing.`);
   }
-  const published = new Date(details.date);
+  const { title, date, audio: audioPath } = details;
+  if (!title || !date || !audioPath) throw new Error(`${name}: missing required details.`);
+  const published = new Date(date);
   // Date can silently roll an impossible day into the next month.
   if (
-    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(details.date) ||
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(date) ||
     Number.isNaN(published.getTime()) ||
-    published.toISOString().slice(0, 10) !== details.date.slice(0, 10)
+    published.toISOString().slice(0, 10) !== date.slice(0, 10)
   ) {
     throw new Error(
       `${name}: date "${details.date}" is not a valid UTC date; use a form like 2026-12-18T09:00:00Z.`,
     );
   }
 
-  const audio = await audioDetails(details.audio, name);
+  const audio = await audioDetails(audioPath, name);
   if (details.youtube) {
     try {
       const url = new URL(details.youtube);
@@ -155,7 +210,7 @@ async function readEpisode(file: string): Promise<Episode> {
   return {
     youtube: details.youtube || undefined,
     guid: `techrejects-${details.id ?? name.replace(/\.md$/, "")}`,
-    title: details.title,
+    title,
     notes,
     published,
     url: audio.url,
@@ -170,13 +225,15 @@ async function readEpisode(file: string): Promise<Episode> {
 
 function parseEpisodeFile(text: string, name: string): { details: EpisodeDetails; notes: string } {
   const match = text.replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-  if (!match) throw new Error(`${name}: must start with a block of details between "---" lines.`);
+  if (!match?.[1] || match[2] === undefined)
+    throw new Error(`${name}: must start with a block of details between "---" lines.`);
 
   const details: EpisodeDetails = {};
   for (const line of match[1].split("\n")) {
     if (!line.trim() || line.trim().startsWith("#")) continue;
     const field = line.match(/^([A-Za-z]+):\s*(.*?)\s*$/);
-    if (!field) throw new Error(`${name}: cannot read the line "${line}"; expected "name: value".`);
+    if (!field?.[1] || field[2] === undefined)
+      throw new Error(`${name}: cannot read the line "${line}"; expected "name: value".`);
     details[field[1].toLowerCase()] = field[2].replace(/^(["'])(.*)\1$/, "$2");
   }
   return { details, notes: match[2].trim() };
@@ -309,8 +366,11 @@ function linkify(escaped: string): string {
     withMarkdownLinks
       .replace(/https?:\/\/[^\s<]*[^\s<.,;:!?)]/g, (url: string) => `<a href="${url}">${url}</a>`)
       // NUL characters delimit placeholders created above, not user-provided text.
-      // oxlint-disable-next-line no-control-regex
-      .replace(/\u0000(\d+)\u0000/g, (_match, index: string) => tokens[Number(index)])
+      .replace(
+        // oxlint-disable-next-line no-control-regex
+        /\u0000(\d+)\u0000/g,
+        (match: string, index: string): string => tokens[Number(index)] ?? match,
+      )
   );
 }
 

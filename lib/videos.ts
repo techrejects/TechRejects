@@ -9,23 +9,27 @@ export interface Video {
 }
 
 export function getVideos(
-  now = new Date(),
-  directory = path.join(process.cwd(), "episodes"),
+  now: Date = new Date(),
+  directory: string = path.join(process.cwd(), "episodes"),
 ): Video[] {
   return readdirSync(directory)
     .filter((name) => name.endsWith(".md") && !name.startsWith("_"))
     .flatMap((name) => {
       const text = readFileSync(path.join(directory, name), "utf8");
       const frontmatter = text.replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---/);
-      if (!frontmatter) throw new Error(`${name}: missing episode metadata`);
+      if (!frontmatter?.[1]) throw new Error(`${name}: missing episode metadata`);
       const fields: Record<string, string> = {};
       for (const line of frontmatter[1].split("\n")) {
         const field = line.match(/^([A-Za-z]+):\s*(.*?)\s*$/);
-        if (field) fields[field[1].toLowerCase()] = field[2].replace(/^(["'])(.*)\1$/, "$2");
+        if (field?.[1] !== undefined && field[2] !== undefined)
+          fields[field[1].toLowerCase()] = field[2].replace(/^(["'])(.*)\1$/, "$2");
       }
       if (!fields.youtube) return [];
-      const date = new Date(fields.date);
-      if (!fields.title || !fields.date || Number.isNaN(date.getTime())) {
+      if (!fields.title || !fields.date) {
+        throw new Error(`${name}: a video needs a title and valid date`);
+      }
+      const date: Date = new Date(fields.date);
+      if (Number.isNaN(date.getTime())) {
         throw new Error(`${name}: a video needs a title and valid date`);
       }
       const url = new URL(fields.youtube);

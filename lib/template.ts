@@ -2,10 +2,16 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 const template = readFileSync(path.join(process.cwd(), "index.html"), "utf8");
-const body = template.split("<body>")[1].split('<script src="script.js"></script>')[0];
+const bodyMatch: RegExpMatchArray | null = template.match(
+  /<body>([\s\S]*?)<script src="script\.js"><\/script>/,
+);
+if (!bodyMatch?.[1]) throw new Error("Site template is missing its body or scripts.");
+const body: string = bodyMatch[1];
 const mainStart = body.indexOf('<main id="top">');
 const mainEnd = body.indexOf("</main>") + "</main>".length;
-const rootPaths = (html: string) =>
+if (mainStart < 0 || mainEnd < "</main>".length)
+  throw new Error("Site template is missing its main section.");
+const rootPaths = (html: string): string =>
   html
     .replace(/href="#(about|watch|signal|hosts|feedback)"/g, 'href="/#$1"')
     .replace(/href="#top"/g, 'href="/#top"')

@@ -35,6 +35,7 @@ test("published videos are ordered newest first and future or audio-only episode
       videos.map((v) => v.title),
       ["New", "Old"],
     );
+    assert.ok(videos[0]);
     assert.deepEqual(videos[0].tags, ["AI", "technology"]);
     assert.match(renderVideo(videos[0]), /23rd Dec 2026/);
   } finally {
