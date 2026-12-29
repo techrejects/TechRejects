@@ -1,5 +1,17 @@
 "use strict";
 const RSS_URL = "https://www.techrejects.dev/feed.xml";
+var PlayerEvent;
+(function (PlayerEvent) {
+    PlayerEvent["EpisodeError"] = "EpisodeError";
+    PlayerEvent["EpisodeScrub"] = "EpisodeScrub";
+    PlayerEvent["EpisodePlay"] = "EpisodePlay";
+    PlayerEvent["EpisodePaused"] = "EpisodePaused";
+    PlayerEvent["EpisodeSkipped"] = "EpisodeSkipped";
+    PlayerEvent["EpisodeEnded"] = "EpisodeEnded";
+    PlayerEvent["EpisodeSpeedChange"] = "EpisodeSpeedChange";
+    PlayerEvent["EpisodePlayerClosed"] = "EpisodePlayerClosed";
+    PlayerEvent["EpisodePlayerMinimised"] = "EpisodePlayerMinimised";
+})(PlayerEvent || (PlayerEvent = {}));
 const getElement = (selector) => {
     const element = document.querySelector(selector);
     if (!element)
@@ -183,7 +195,7 @@ async function initPlayer() {
         titleText.textContent = "Error loading RSS feed.";
         updateTitleOverflow();
         const message = error instanceof Error ? error.message : String(error);
-        trackEvent("EpisodeError", { error: message });
+        trackEvent(PlayerEvent.EpisodeError, { error: message });
         console.error(error);
     }
 }
@@ -200,11 +212,14 @@ function trackEvent(eventName, props = {}) {
     }
 }
 function loadEpisode(index, autoPlay = true) {
+    const episode = episodes[index];
+    if (!episode)
+        throw new Error(`No episode at index ${index}.`);
     currentIndex = index;
     updateShareControl();
-    titleText.textContent = episodes[currentIndex].title;
+    titleText.textContent = episode.title;
     updateTitleOverflow();
-    audioEl.src = episodes[currentIndex].url;
+    audioEl.src = episode.url;
     // Reset progress and timestamps
     progressBar.value = "0";
     updateProgressFill();
@@ -257,7 +272,7 @@ progressBar.addEventListener("change", () => {
     const scrubEndTime = audioEl.currentTime;
     clearTimeout(scrubTimer);
     scrubTimer = setTimeout(() => {
-        trackEvent("EpisodeScrub", {
+        trackEvent(PlayerEvent.EpisodeScrub, {
             existingTime: Math.round(scrubStartTime ?? scrubEndTime),
             newTime: Math.round(scrubEndTime),
         });
@@ -267,7 +282,7 @@ progressBar.addEventListener("change", () => {
 // Every start of playback, from the Play button or on its own after Next,
 // Previous or the end of an episode, sends one EpisodePlay.
 audioEl.addEventListener("play", () => {
-    trackEvent("EpisodePlay");
+    trackEvent(PlayerEvent.EpisodePlay);
 });
 // Play / Pause toggle
 playPauseBtn.addEventListener("click", () => {
@@ -276,12 +291,15 @@ playPauseBtn.addEventListener("click", () => {
     }
     else {
         audioEl.pause();
-        trackEvent("EpisodePaused");
+        trackEvent(PlayerEvent.EpisodePaused);
     }
 });
 // The episode playing now, to report on the episode that is left or ended.
 function currentEpisodeProps() {
-    const { title, url } = episodes[currentIndex];
+    const episode = episodes[currentIndex];
+    if (!episode)
+        throw new Error(`No episode at index ${currentIndex}.`);
+    const { title, url } = episode;
     return { title, url };
 }
 function listenedBucket() {
@@ -293,7 +311,7 @@ function listenedBucket() {
 function trackSkip(via) {
     const left = currentEpisodeProps();
     const listened = listenedBucket();
-    trackEvent("EpisodeSkipped", { ...left, via, listened });
+    trackEvent(PlayerEvent.EpisodeSkipped, { ...left, via, listened });
 }
 // Previous (newer episode)
 prevBtn.addEventListener("click", () => {
@@ -319,24 +337,25 @@ audioEl.addEventListener("ended", () => {
     else {
         updatePlaybackControl();
     }
-    trackEvent("EpisodeEnded", { ...ended, lastEpisode });
+    trackEvent(PlayerEvent.EpisodeEnded, { ...ended, lastEpisode });
 });
 // playback speed control
 speedBtn.addEventListener("click", () => {
     const speeds = [1, 1.25, 1.5, 2];
     const currentSpeedIndex = speeds.indexOf(audioEl.playbackRate);
     const nextSpeedIndex = (currentSpeedIndex + 1) % speeds.length;
-    audioEl.playbackRate = speeds[nextSpeedIndex];
-    speedBtn.textContent = `${speeds[nextSpeedIndex]}x`;
-    speedBtn.setAttribute("aria-label", `Playback speed, ${speeds[nextSpeedIndex]} times`);
-    trackEvent("EpisodeSpeedChange", { speed: speeds[nextSpeedIndex] });
+    const speed = speeds[nextSpeedIndex] ?? 1;
+    audioEl.playbackRate = speed;
+    speedBtn.textContent = `${speed}x`;
+    speedBtn.setAttribute("aria-label", `Playback speed, ${speed} times`);
+    trackEvent(PlayerEvent.EpisodeSpeedChange, { speed });
 });
 // Close player button
 closeBtn.addEventListener("click", () => {
     playerContainer.style.display = "none";
     footer.style.marginBottom = "0"; // Reset footer margin when player is closed
     audioEl.pause();
-    trackEvent("EpisodePlayerClosed");
+    trackEvent(PlayerEvent.EpisodePlayerClosed);
 });
 minimiseBtn.addEventListener("click", () => {
     const toggleState = () => {
@@ -344,7 +363,7 @@ minimiseBtn.addEventListener("click", () => {
         const isMinimised = playerContainer.classList.contains("minimised");
         minimiseBtn.setAttribute("aria-label", isMinimised ? "Expand player" : "Minimise player");
         footer.style.marginBottom = isMinimised ? "60px" : "120px";
-        trackEvent("EpisodePlayerMinimised", { minimised: isMinimised });
+        trackEvent(PlayerEvent.EpisodePlayerMinimised, { minimised: isMinimised });
     };
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (document.startViewTransition && !prefersReducedMotion) {
@@ -355,4 +374,4 @@ minimiseBtn.addEventListener("click", () => {
     }
 });
 // Initialize the player on page load
-initPlayer();
+void initPlayer();

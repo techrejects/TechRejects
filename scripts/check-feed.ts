@@ -22,7 +22,9 @@ function childElements(parent: XmlElement): XmlElement[] {
 function required(parent: XmlElement, name: string): XmlElement {
   const matches = childElements(parent).filter((child) => child.name === name);
   if (matches.length !== 1) throw new Error(`Expected one <${name}> in <${parent.name}>.`);
-  return matches[0];
+  const match: XmlElement | undefined = matches[0];
+  if (!match) throw new Error(`Missing <${name}> in <${parent.name}>.`);
+  return match;
 }
 
 function requiredText(parent: XmlElement, name: string): string {
@@ -33,7 +35,7 @@ function requiredText(parent: XmlElement, name: string): string {
   return text;
 }
 
-function checkUrl(value: string | undefined, field: string): void {
+function checkUrl(value: string | undefined, field: string): asserts value is string {
   if (!value) throw new Error(`Invalid ${field} URL: ${value}`);
   const protocol = URL.parse(value)?.protocol;
   if (protocol !== "https:" && protocol !== "http:") {
@@ -87,7 +89,7 @@ function validateFeed(feed: string, count: number): void {
     checkUrl(url, `${title} enclosure`);
     if (urls.has(url)) throw new Error(`${title}: duplicate enclosure URL ${url}.`);
     urls.add(url);
-    if (!/^[1-9]\d*$/.test(length) || !/^audio\/.+/.test(type)) {
+    if (!length || !type || !/^[1-9]\d*$/.test(length) || !/^audio\/.+/.test(type)) {
       throw new Error(`${title}: expected a positive enclosure length and an audio MIME type.`);
     }
   }

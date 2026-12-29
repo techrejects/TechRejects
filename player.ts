@@ -6,6 +6,18 @@ interface Episode {
   youtube?: string;
 }
 
+enum PlayerEvent {
+  EpisodeError = "EpisodeError",
+  EpisodeScrub = "EpisodeScrub",
+  EpisodePlay = "EpisodePlay",
+  EpisodePaused = "EpisodePaused",
+  EpisodeSkipped = "EpisodeSkipped",
+  EpisodeEnded = "EpisodeEnded",
+  EpisodeSpeedChange = "EpisodeSpeedChange",
+  EpisodePlayerClosed = "EpisodePlayerClosed",
+  EpisodePlayerMinimised = "EpisodePlayerMinimised",
+}
+
 interface PlausibleWindow extends Window {
   plausible?: (eventName: string, options?: { props?: Record<string, unknown> }) => void;
 }
@@ -17,7 +29,7 @@ const getElement = <T extends Element>(selector: string): T => {
 };
 
 let episodes: Episode[] = [];
-let currentIndex = 0;
+let currentIndex: number = 0;
 
 const playerContainer = getElement<HTMLElement>("#audio-player");
 const audioEl = getElement<HTMLAudioElement>("#rss-audio");
@@ -40,7 +52,7 @@ const volumeIcon = getElement<HTMLElement>(".volume-btn .player-icon");
 const shareBtn = getElement<HTMLButtonElement>(".player-share-btn");
 let previousVolume = audioEl.volume || 1;
 
-function updateTitleOverflow() {
+function updateTitleOverflow(): void {
   const distance = Math.max(0, titleText.scrollWidth - titleEl.clientWidth);
   titleEl.classList.toggle("is-overflowing", distance > 1);
   titleEl.style.setProperty("--title-distance", `${distance}px`);
@@ -81,7 +93,7 @@ function shareData(): ShareData | undefined {
   }
 }
 
-function updateShareControl() {
+function updateShareControl(): void {
   const data = shareData();
   shareBtn.hidden = !data || !navigator.share || !navigator.canShare?.(data);
 }
@@ -94,7 +106,7 @@ shareBtn.addEventListener("click", () => {
   });
 });
 
-function updateVolumeControl() {
+function updateVolumeControl(): void {
   const volume = audioEl.muted ? 0 : audioEl.volume;
   if (volume > 0) previousVolume = volume;
   volumeSlider.value = String(Math.round(volume * 100));
@@ -123,7 +135,7 @@ volumeSlider.addEventListener("input", () => {
 audioEl.addEventListener("volumechange", updateVolumeControl);
 updateVolumeControl();
 
-function updatePlaybackControl() {
+function updatePlaybackControl(): void {
   const playing = !audioEl.paused && !audioEl.ended;
   playIcon.classList.toggle("icon-pause", playing);
   playIcon.classList.toggle("icon-play", !playing);
@@ -135,7 +147,7 @@ audioEl.addEventListener("pause", updatePlaybackControl);
 audioEl.addEventListener("ended", updatePlaybackControl);
 
 // Helper to format seconds into M:SS or H:MM:SS
-function formatTime(seconds: number) {
+function formatTime(seconds: number): string {
   if (Number.isNaN(seconds) || !Number.isFinite(seconds)) return "0:00";
   const hrs = Math.floor(seconds / 3600);
   const mins = Math.floor((seconds % 3600) / 60);
@@ -163,11 +175,11 @@ function spokenTime(seconds: number): string {
   );
 }
 
-function updateProgressFill() {
+function updateProgressFill(): void {
   progressBar.style.setProperty("--fill", `${progressBar.value}%`);
 }
 
-function updateProgressLabel(current: number, duration: number) {
+function updateProgressLabel(current: number, duration: number): void {
   const elapsed = spokenTime(current);
   progressBar.setAttribute(
     "aria-valuetext",
@@ -177,7 +189,7 @@ function updateProgressLabel(current: number, duration: number) {
   );
 }
 
-async function initPlayer() {
+async function initPlayer(): Promise<void> {
   try {
     const response = await fetch(RSS_URL);
     const xmlText = await response.text();
@@ -212,12 +224,12 @@ async function initPlayer() {
     titleText.textContent = "Error loading RSS feed.";
     updateTitleOverflow();
     const message = error instanceof Error ? error.message : String(error);
-    trackEvent("EpisodeError", { error: message });
+    trackEvent(PlayerEvent.EpisodeError, { error: message });
     console.error(error);
   }
 }
 
-function trackEvent(eventName: string, props: Record<string, unknown> = {}) {
+function trackEvent(eventName: PlayerEvent, props: Record<string, unknown> = {}): void {
   const plausible = (window as PlausibleWindow).plausible;
   if (plausible) {
     plausible(eventName, {
@@ -230,12 +242,14 @@ function trackEvent(eventName: string, props: Record<string, unknown> = {}) {
   }
 }
 
-function loadEpisode(index: number, autoPlay = true) {
+function loadEpisode(index: number, autoPlay: boolean = true): void {
+  const episode: Episode | undefined = episodes[index];
+  if (!episode) throw new Error(`No episode at index ${index}.`);
   currentIndex = index;
   updateShareControl();
-  titleText.textContent = episodes[currentIndex].title;
+  titleText.textContent = episode.title;
   updateTitleOverflow();
-  audioEl.src = episodes[currentIndex].url;
+  audioEl.src = episode.url;
 
   // Reset progress and timestamps
   progressBar.value = "0";
@@ -294,7 +308,7 @@ progressBar.addEventListener("change", () => {
   const scrubEndTime = audioEl.currentTime;
   clearTimeout(scrubTimer);
   scrubTimer = setTimeout(() => {
-    trackEvent("EpisodeScrub", {
+    trackEvent(PlayerEvent.EpisodeScrub, {
       existingTime: Math.round(scrubStartTime ?? scrubEndTime),
       newTime: Math.round(scrubEndTime),
     });
@@ -305,7 +319,7 @@ progressBar.addEventListener("change", () => {
 // Every start of playback, from the Play button or on its own after Next,
 // Previous or the end of an episode, sends one EpisodePlay.
 audioEl.addEventListener("play", () => {
-  trackEvent("EpisodePlay");
+  trackEvent(PlayerEvent.EpisodePlay);
 });
 
 // Play / Pause toggle
@@ -315,26 +329,28 @@ playPauseBtn.addEventListener("click", () => {
   } else {
     audioEl.pause();
 
-    trackEvent("EpisodePaused");
+    trackEvent(PlayerEvent.EpisodePaused);
   }
 });
 
 // The episode playing now, to report on the episode that is left or ended.
-function currentEpisodeProps() {
-  const { title, url } = episodes[currentIndex];
+function currentEpisodeProps(): Pick<Episode, "title" | "url"> {
+  const episode: Episode | undefined = episodes[currentIndex];
+  if (!episode) throw new Error(`No episode at index ${currentIndex}.`);
+  const { title, url } = episode;
   return { title, url };
 }
 
-function listenedBucket() {
+function listenedBucket(): string {
   if (!audioEl.duration) return "0%";
   const percent = (audioEl.currentTime / audioEl.duration) * 100;
   return `${Math.floor(percent / 25) * 25}%`;
 }
 
-function trackSkip(via: "next" | "previous") {
+function trackSkip(via: "next" | "previous"): void {
   const left = currentEpisodeProps();
   const listened = listenedBucket();
-  trackEvent("EpisodeSkipped", { ...left, via, listened });
+  trackEvent(PlayerEvent.EpisodeSkipped, { ...left, via, listened });
 }
 
 // Previous (newer episode)
@@ -362,18 +378,19 @@ audioEl.addEventListener("ended", () => {
   } else {
     updatePlaybackControl();
   }
-  trackEvent("EpisodeEnded", { ...ended, lastEpisode });
+  trackEvent(PlayerEvent.EpisodeEnded, { ...ended, lastEpisode });
 });
 
 // playback speed control
 speedBtn.addEventListener("click", () => {
-  const speeds = [1, 1.25, 1.5, 2];
+  const speeds: readonly number[] = [1, 1.25, 1.5, 2];
   const currentSpeedIndex = speeds.indexOf(audioEl.playbackRate);
   const nextSpeedIndex = (currentSpeedIndex + 1) % speeds.length;
-  audioEl.playbackRate = speeds[nextSpeedIndex];
-  speedBtn.textContent = `${speeds[nextSpeedIndex]}x`;
-  speedBtn.setAttribute("aria-label", `Playback speed, ${speeds[nextSpeedIndex]} times`);
-  trackEvent("EpisodeSpeedChange", { speed: speeds[nextSpeedIndex] });
+  const speed: number = speeds[nextSpeedIndex] ?? 1;
+  audioEl.playbackRate = speed;
+  speedBtn.textContent = `${speed}x`;
+  speedBtn.setAttribute("aria-label", `Playback speed, ${speed} times`);
+  trackEvent(PlayerEvent.EpisodeSpeedChange, { speed });
 });
 
 // Close player button
@@ -381,16 +398,16 @@ closeBtn.addEventListener("click", () => {
   playerContainer.style.display = "none";
   footer.style.marginBottom = "0"; // Reset footer margin when player is closed
   audioEl.pause();
-  trackEvent("EpisodePlayerClosed");
+  trackEvent(PlayerEvent.EpisodePlayerClosed);
 });
 
 minimiseBtn.addEventListener("click", () => {
-  const toggleState = () => {
+  const toggleState = (): void => {
     playerContainer.classList.toggle("minimised");
     const isMinimised = playerContainer.classList.contains("minimised");
     minimiseBtn.setAttribute("aria-label", isMinimised ? "Expand player" : "Minimise player");
     footer.style.marginBottom = isMinimised ? "60px" : "120px";
-    trackEvent("EpisodePlayerMinimised", { minimised: isMinimised });
+    trackEvent(PlayerEvent.EpisodePlayerMinimised, { minimised: isMinimised });
   };
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (document.startViewTransition && !prefersReducedMotion) {
@@ -401,4 +418,4 @@ minimiseBtn.addEventListener("click", () => {
 });
 
 // Initialize the player on page load
-initPlayer();
+void initPlayer();

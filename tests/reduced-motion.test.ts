@@ -4,27 +4,27 @@ import test from "node:test";
 import { JSDOM } from "jsdom";
 import ts from "typescript";
 
-const source = await readFile(new URL("../script.ts", import.meta.url), "utf8");
-const code = ts.transpile(source, { target: ts.ScriptTarget.ES2022 });
+const source: string = await readFile(new URL("../script.ts", import.meta.url), "utf8");
+const code: string = ts.transpile(source, { target: ts.ScriptTarget.ES2022 });
 
 test("reveals respect preference changes and cancel only reveal animations", () => {
-  const dom = new JSDOM('<div class="reveal"></div>', { runScripts: "outside-only" });
+  const dom: JSDOM = new JSDOM('<div class="reveal"></div>', { runScripts: "outside-only" });
   try {
     const { window } = dom;
-    let reduced = true;
+    let reduced: boolean = true;
     let onChange: (() => void) | undefined;
     let callback: IntersectionObserverCallback | undefined;
-    let disconnects = 0;
+    let disconnects: number = 0;
     const observed: Element[] = [];
-    let cancelled = 0;
-    let otherCancelled = 0;
-    let animated = 0;
+    let cancelled: number = 0;
+    let otherCancelled: number = 0;
+    let animated: number = 0;
     window.matchMedia = () =>
       ({
-        get matches() {
+        get matches(): boolean {
           return reduced;
         },
-        addEventListener: (_name: string, handler: () => void) => {
+        addEventListener: (_name: string, handler: () => void): void => {
           onChange = handler;
         },
       }) as unknown as MediaQueryList;
@@ -32,13 +32,13 @@ test("reveals respect preference changes and cancel only reveal animations", () 
       value: () => [
         {
           id: "section-reveal",
-          cancel: () => {
+          cancel: (): void => {
             cancelled++;
           },
         },
         {
           id: "other",
-          cancel: () => {
+          cancel: (): void => {
             otherCancelled++;
           },
         },
@@ -54,11 +54,11 @@ test("reveals respect preference changes and cancel only reveal animations", () 
         constructor(fn: IntersectionObserverCallback) {
           callback = fn;
         }
-        observe(element: Element) {
+        observe(element: Element): void {
           observed.push(element);
         }
-        unobserve() {}
-        disconnect() {
+        unobserve(): void {}
+        disconnect(): void {
           disconnects++;
         }
       },
@@ -71,7 +71,9 @@ test("reveals respect preference changes and cancel only reveal animations", () 
     assert.equal(observed.length, 1);
     assert.ok(callback);
     assert.ok(observed[0]);
-    const observer = { unobserve: () => {} } as unknown as IntersectionObserver;
+    const observer: IntersectionObserver = {
+      unobserve: (): void => {},
+    } as unknown as IntersectionObserver;
     callback(
       [{ isIntersecting: true, target: observed[0] } as IntersectionObserverEntry],
       observer,

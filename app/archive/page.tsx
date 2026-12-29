@@ -1,9 +1,10 @@
-import { getVideos, renderVideo } from "../../lib/videos";
+import type { Metadata } from "next";
+import { getVideos, renderVideo, type Video } from "../../lib/videos";
 
-export const metadata = { title: "Video archive | Tech Rejects" };
+export const metadata: Metadata = { title: "Video archive | Tech Rejects" };
 
-export default function Archive() {
-  const videos = getVideos();
+export default function Archive(): React.JSX.Element {
+  const videos: Video[] = getVideos();
   return (
     <main id="top" className="section archive">
       <p className="eyebrow">
